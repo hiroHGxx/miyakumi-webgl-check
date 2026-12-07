@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+    <meta name="robots" content="noindex, nofollow">
+    <title>ひとよ屋敷 — 『月蝕綺譚』非公式二次創作</title>
+    <!-- 便6c直し: favicon（/favicon.ico の 404 を止める）。読み込みの欠け月（.ld .moon）と同じ形と色（蝕・宵闇藍・明・金泥）を SVG で。ファイルは増やさない -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3CclipPath id='m'%3E%3Ccircle cx='16' cy='16' r='14'/%3E%3C/clipPath%3E%3Ccircle cx='16' cy='16' r='14' fill='%23C93A2E'/%3E%3Ccircle cx='20' cy='12' r='11.5' fill='%231B1B2E' clip-path='url(%23m)'/%3E%3Ccircle cx='16' cy='16' r='14' fill='none' stroke='%23D9A94C' stroke-width='2'/%3E%3C/svg%3E">
+    <meta name="description" content="『月蝕綺譚 -Luna Occulta-』の非公式二次創作『ひとよ屋敷』。毎晩組み替わる屋敷で、手掛かりを集めて錠を開ける謎解き。">
+    <!-- 便7b直し3: OGP（画像はまだ作らない＝og:image は置かない） -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="ひとよ屋敷 — 『月蝕綺譚』非公式二次創作">
+    <meta property="og:description" content="『月蝕綺譚 -Luna Occulta-』の非公式二次創作。毎晩組み替わる屋敷で、手掛かりを集めて錠を開ける謎解き。">
+    <script>
+      window.__kitan = { t0: performance.now(), marks: {} };
+      window.kitanMark = function (name) { window.__kitan.marks[name] = Math.round(performance.now()); };
+      window.__hitoyo = { state: null, doors: [], labels: [], cards: [], toasts: [], checkDone: '', view: null,
+        lay: { runs: 0, withDoors: 0, overlapAfter: 0, moved: 0, hidden: 0, offscreen: 0, hitUi: 0, doorDoor: 0, minDoor: 999, worst: '',
+               doorN: 0, devMax: 0, devBad: 0, doorChibi: 0, doorChibiMoving: 0, settledN: 0, roomWMin: 9, roomWMax: 0, roomCyMin: 9, roomCyMax: 0 },
+        cardsCheck: null, fuda: { checked: 0, dirs: 0, bad: 0, worst: '', kinds: {} },
+        here: { n: 0, ok: 0, bad: 0, worst: '', kinds: {} }, maplab: { runs: 0, want: 0, shown: 0, hidden: 0, offscreen: 0, overlap: 0, worst: '' }, labLab: 0, tile: null };
+    </script>
+    <!-- 便2c: わいわいの sdk.js はページの組み立てを止めない（async）。セーブを呼ぶのは読み込みの後なので間に合う -->
+    <script src="https://waiwai.town/sdk.js" crossorigin="anonymous" async></script>
+    <!-- 書体（組み立てを止めないよう media=print で取り、届いたら当てる）: 本文・札の帯は Shippori Mincho B1（公式 UI キット）、札と押し所の一字は Yuji Boku（筆）。筆は使う字だけ取る（text=） -->
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&display=swap">
+    <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Yuji+Boku&display=block&text=%E5%BB%8A%E5%BA%A7%E5%B7%A6%E5%8F%B3%E7%B4%8D%E4%BA%95%E8%BF%B7%E5%8D%A0%E6%9B%B8%E7%A5%AD%E8%94%B5%E9%9A%A0%E6%89%89%E9%80%B2%E9%8D%B5%E9%8C%A0%E3%81%B2%E3%81%A8%E3%82%88%E5%B1%8B%E6%95%B7">
+    <style>
+      /* 色は data/design-tokens.json（kitan-lore get_design_tone の写し）から */
+      :root {
+        --yoiyami: #131320; --yoiyami-hi: #1B1B2E; --geppaku: #E8E4D8; --sub: #9D93B5;
+        --kindei: #D9A94C; --kindei-hi: #F0CE7E; --kindei-ink: #1C1508; --shokko: #C93A2E; --shokko-hi: #E0562F;
+        --panel: #100E1C; --sumi: #0B0A12;
+        --mincho: "Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", serif;
+        --fude: "Yuji Boku", "Shippori Mincho B1", "Hiragino Mincho ProN", serif;
+        /* 藍の雲紋（地に敷く）・金の隅飾り（唐草の巻きと星）。どちらも手描きの SVG（公式の絵は使わない） */
+        --kumo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='36' viewBox='0 0 56 36'%3E%3Cg fill='none' stroke='%232F3572' stroke-width='1.1' stroke-linecap='round' opacity='.75'%3E%3Cpath d='M4 26c0-5 5-7 8-4 1-6 9-7 11-1 3-3 8-1 7 4'/%3E%3Cpath d='M12 22c1-2 4-2 4 1'/%3E%3Cpath d='M30 10c0-4 4-6 7-3 1-5 8-5 9 0 3-2 7 0 6 4'/%3E%3Cpath d='M37 7c1-2 3-2 3 1'/%3E%3C/g%3E%3C/svg%3E");
+        --sumi-kado: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cg fill='none' stroke='%23D9A94C' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M2 20V6a4 4 0 0 1 4-4h14'/%3E%3Cpath d='M5 13c0-3 2-4 4-3s1 4-1 3'/%3E%3Cpath d='M13 5c-3 0-4 2-3 4s4 1 3-1'/%3E%3C/g%3E%3Cpath d='M17 7l.9 2.1L20 10l-2.1.9L17 13l-.9-2.1L14 10l2.1-.9z' fill='%23F0CE7E'/%3E%3C/svg%3E");
+        --gothic: "Hiragino Sans", "Yu Gothic", sans-serif;
+      }
+      html, body { margin: 0; padding: 0; height: 100%; background: var(--yoiyami); color: var(--geppaku); overflow: hidden;
+        font-family: var(--mincho); -webkit-text-size-adjust: 100%; -webkit-user-select: none; user-select: none; }
+      #unity-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: var(--yoiyami); touch-action: none; outline: none; }
+      button { font: inherit; -webkit-tap-highlight-color: transparent; touch-action: manipulation; cursor: pointer; }
+
+      #veil { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 20; transition: opacity .6s ease;
+        background: var(--kumo) repeat, radial-gradient(ellipse 120% 80% at 50% 0%, #22203C, var(--yoiyami) 60%); background-size: 56px 36px, auto; }
+      #veil.gone { opacity: 0; pointer-events: none; }
+      /* 読み込み画面（便2c）: 題名・金泥の線の進み・盤に部屋が一つずつ灯る一枚・遊び方の心得を順に */
+      .ld { width: min(320px, calc(100vw - 32px)); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+      .ld .moon { width: 18px; height: 18px; border-radius: 999px; background: radial-gradient(circle at 62% 38%, #1B1B2E 44%, transparent 46%), var(--shokko);
+        box-shadow: 0 0 0 1.5px var(--kindei), 0 0 14px rgba(201,58,46,.35); }
+      .ld h1 { margin: 0; font-family: var(--fude); font-weight: 400; font-size: 44px; letter-spacing: .18em; line-height: 1.1; padding-left: .18em;
+        color: var(--sumi); -webkit-text-stroke: 3px var(--kindei-hi); paint-order: stroke fill; text-shadow: 0 0 18px rgba(240,206,126,.3); }
+      .ld .sub { font-size: 12px; letter-spacing: .3em; color: var(--sub); margin-top: -6px; }
+      .ld .fan { font-size: 12px; letter-spacing: .06em; color: var(--sub); margin-top: -8px; }   /* 便7b直し3: 非公式の表記（遊ぶ人が必ず一度は見る所） */
+      .ld svg.plan { width: 176px; height: 176px; overflow: visible; }
+      .plan .cell { fill: #1E1D34; stroke: rgba(217,169,76,.18); stroke-width: .6; transition: fill .5s ease, stroke .5s ease; }
+      .plan .cell.on { fill: #2A2440; stroke: var(--kindei); }
+      .plan .cell.here { fill: #3A2E22; stroke: var(--kindei-hi); }
+      .ld .line { position: relative; width: 100%; height: 1px; background: rgba(232,228,216,.14); }
+      .ld .line i { position: absolute; left: 0; top: -.5px; height: 2px; width: 0; background: linear-gradient(90deg, #95713A, var(--kindei) 70%, var(--kindei-hi)); transition: width .25s ease; }
+      .ld .line i::after { content: ""; position: absolute; right: -2px; top: -2px; width: 6px; height: 6px; border-radius: 999px; background: #FFF4D6; box-shadow: 0 0 8px 2px rgba(240,206,126,.8); }
+      .ld .num { font-size: 12px; color: var(--sub); font-variant-numeric: tabular-nums; letter-spacing: .05em; min-height: 1.5em; }
+      .ld .tip { font-size: 13px; line-height: 1.8; color: var(--geppaku); min-height: 3.6em; transition: opacity .5s ease; }
+      .ld .slow { font-size: 12px; line-height: 1.7; color: var(--sub); display: none; }
+      .ld .slow.on { display: block; }
+      .card { background: var(--yoiyami-hi); border: 1px solid rgba(217,169,76,.45); border-radius: 12px; padding: 22px 24px; width: min(320px, calc(100vw - 48px)); text-align: center; }
+      .card h1 { margin: 0 0 6px; font-size: 24px; letter-spacing: .2em; color: var(--kindei-hi); font-weight: 600; }
+      .card p { margin: 0 0 14px; font-size: 14px; color: var(--sub); }
+      .bar { height: 6px; border-radius: 999px; background: var(--yoiyami); overflow: hidden; }
+      .bar i { display: block; height: 100%; width: 0; background: var(--kindei); border-radius: 999px; transition: width .2s; }
+      .num { margin-top: 10px; font-size: 12px; color: var(--sub); font-variant-numeric: tabular-nums; }
+
+      /* 上の帯: 左に歩・日・鍵、右にせり上がりの速さ */
+      #top { position: fixed; z-index: 6; top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right));
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; pointer-events: none; }
+      #stat { font-size: 15px; letter-spacing: .06em; padding: 7px 10px; border-radius: 9px; background: rgba(19,19,32,.78); border: 1px solid rgba(217,169,76,.3);
+        font-variant-numeric: tabular-nums; white-space: nowrap; }
+      #stat b { color: var(--kindei-hi); font-weight: 600; }
+      #stat .k { color: var(--sub); font-size: 12px; margin: 0 2px 0 8px; }
+      #rise { pointer-events: auto; display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 9px; background: rgba(19,19,32,.78); border: 1px solid rgba(217,169,76,.3); }
+      #rise span { font-size: 12px; line-height: 1.25; color: var(--sub); padding: 0 4px 0 6px; white-space: nowrap; text-align: center; }
+      #rise button { min-width: 44px; height: 36px; padding: 0 6px; white-space: nowrap; border-radius: 9px; font-size: 15px; color: var(--sub);
+        background: linear-gradient(#232033, #161320); border: 1px solid #565064; font-variant-numeric: tabular-nums; }
+      #rise button[aria-pressed="true"] { color: var(--kindei-hi); border-color: var(--kindei); }
+      /* 便6c直し: 375 幅で #rise が右端を 5px はみ出していた。400 幅以下は字間と内側の余白を詰める（隠すのは 360 幅以下のまま） */
+      @media (max-width: 400px) { #stat { letter-spacing: 0; padding: 7px 8px; } #rise span { padding: 0 2px 0 4px; } #rise button { padding: 0 4px; } }
+      @media (max-width: 360px) { #rise span { display: none; } #rise button { min-width: 44px; padding: 0 4px; } #stat { padding: 7px 8px; } }
+      /* 見取り図（寄り⇔全体）。上の帯の下・右寄せ */
+      #mapBtn { position: fixed; z-index: 6; top: calc(max(8px, env(safe-area-inset-top)) + 52px); right: max(8px, env(safe-area-inset-right));
+        min-width: 44px; height: 40px; padding: 0 14px; border-radius: 999px; font-size: 15px; letter-spacing: .1em; white-space: nowrap;
+        color: var(--kindei-hi); background: rgba(19,19,32,.82); border: 1px solid var(--kindei); }
+      #mapBtn[aria-pressed="true"] { color: var(--kindei-ink); background: var(--kindei-hi); }
+      #mapBtn:active { transform: scale(.96); }
+      /* 便3b: 共通模様（土壁・床板・襖の地）の試し。あり／なしを見比べる（オーナーが iPhone で切り替えて決める） */
+      #tileBtn { position: fixed; z-index: 6; top: calc(max(8px, env(safe-area-inset-top)) + 52px); left: max(8px, env(safe-area-inset-left));
+        min-width: 44px; height: 40px; padding: 0 12px; border-radius: 999px; font-size: 14px; letter-spacing: .06em; white-space: nowrap;
+        color: var(--sub); background: rgba(19,19,32,.82); border: 1px solid #565064; }
+      #tileBtn[aria-pressed="true"] { color: var(--kindei-hi); border-color: var(--kindei); }
+      #tileBtn b { font-weight: 700; }
+      #tileBtn:active { transform: scale(.96); }
+      /* 便3b: 下の説明の帯＝今いる部屋の名と効き目の一行（寄りでは周りの名札を出さない。目印の玄関・奥の間だけ） */
+      #here { align-self: center; max-width: min(460px, 100%); display: none; padding: 5px 14px 6px; border-radius: 9px; text-align: center; line-height: 1.45;
+        background: rgba(19,19,32,.86); border: 1px solid rgba(217,169,76,.45); box-shadow: 0 3px 10px rgba(0,0,0,.45); }
+      #here.on { display: block; }
+      #here .nm { font-size: 16px; font-weight: 700; letter-spacing: .14em; color: var(--kindei-hi); }
+      #here .ef { font-size: 12px; color: var(--geppaku); margin-left: 10px; letter-spacing: .04em; }
+      #cards.on ~ #here { display: none; }
+      body.map #here { display: none; }   /* 見取り図は全部の部屋の名札が出るので、帯は下げる（横持ちで盤の手前を隠した） */
+      @media (orientation: landscape) and (max-height: 520px) { #here { align-self: flex-end; } }   /* 横持ちは右下へ（中央だと部屋の手前に掛かる） */
+
+      /* 便7a 栞の一言（一の宮の一日目だけ）。画面を止めない（pointer-events: none）。手帳の押し所の下（模様の切替のさらに下）に一つだけ */
+      #say { position: fixed; z-index: 6; top: calc(max(8px, env(safe-area-inset-top)) + 152px); left: max(8px, env(safe-area-inset-left)); max-width: min(340px, calc(100vw - 16px));
+        box-sizing: border-box; padding: 8px 12px; border-radius: 12px; font-size: 15px; line-height: 1.6; color: var(--geppaku); background: var(--yoiyami-hi);
+        border: 1px solid var(--kindei); box-shadow: 0 3px 10px rgba(0,0,0,.45); pointer-events: none; opacity: 0; visibility: hidden; transform: translateY(-4px);
+        transition: opacity .35s ease, transform .35s ease, visibility 0s linear .35s; }
+      #say.on { opacity: 1; visibility: visible; transform: none; transition: opacity .35s ease, transform .35s ease, visibility 0s; }
+      #say b { color: var(--kindei-hi); font-weight: 700; }
+      #say.yield { visibility: hidden; opacity: 0; }   /* 便7b直し3: 置き場が無いとき、時間で消える一言だけ引っ込める */
+      body.reading #say, body.performing #say, body.dayover #say { visibility: hidden; opacity: 0; }
+      @media (orientation: landscape) and (max-height: 520px) { #say { top: calc(max(8px, env(safe-area-inset-top)) + 52px); left: calc(max(8px, env(safe-area-inset-left)) + 200px); max-width: calc(100vw - 340px); } }
+      @media (prefers-reduced-motion: reduce) { #say, #say.on { transition: none; transform: none; } }
+
+      /* 盤の上に重ねる層（部屋の名札・扉の押し所） */
+      #over { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
+      .lab { position: absolute; transform: translate(-50%, -50%); font-size: 12px; line-height: 1.3; padding: 1px 5px; border-radius: 9px; white-space: nowrap;
+        color: var(--geppaku); background: rgba(19,19,32,.72); border: 1px solid rgba(157,147,181,.4); font-family: var(--gothic); }
+      /* 扉の押し所（便2c）: 浄夜の御札の語彙を丸に写す＝藍の地に雲紋・金の細い輪（二重）・四方の星・上に紅い蝕の点・中央に墨の筆の一字 */
+      .door { position: absolute; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 999px; pointer-events: auto; padding: 0;
+        display: flex; align-items: center; justify-content: center; border: 0;
+        background: var(--kumo) center / 34px 22px, radial-gradient(circle at 50% 35%, #26264A, #151428 70%);
+        box-shadow: 0 0 0 1.2px var(--kindei), inset 0 0 0 3px #151428, inset 0 0 0 3.8px rgba(217,169,76,.55), 0 3px 10px rgba(0,0,0,.6);
+        transition: transform 90ms ease-out; }
+      .door .ji { font-family: var(--fude); font-size: 25px; line-height: 1; color: var(--sumi); -webkit-text-stroke: 2.6px var(--kindei-hi); paint-order: stroke fill;
+        text-shadow: 0 0 8px rgba(240,206,126,.45); transform: translateY(1px); }
+      .door .eclipse { position: absolute; top: -5px; left: 50%; width: 10px; height: 10px; margin-left: -5px; border-radius: 999px;
+        background: radial-gradient(circle at 64% 36%, #151428 40%, transparent 43%), var(--shokko); box-shadow: 0 0 0 1px var(--kindei); }
+      .door .hoshi { position: absolute; inset: 0; pointer-events: none;
+        background: radial-gradient(circle, var(--kindei-hi) 1.2px, transparent 1.6px) 50% 100% / 6px 6px no-repeat,
+                    radial-gradient(circle, var(--kindei-hi) 1.2px, transparent 1.6px) 0 50% / 6px 6px no-repeat,
+                    radial-gradient(circle, var(--kindei-hi) 1.2px, transparent 1.6px) 100% 50% / 6px 6px no-repeat; }
+      .door.move, .door.unlock { box-shadow: 0 0 0 1.2px #8C8398, inset 0 0 0 3px #151428, inset 0 0 0 3.8px rgba(232,228,216,.3), 0 3px 10px rgba(0,0,0,.6); }
+      .door.move .ji, .door.unlock .ji { -webkit-text-stroke-color: var(--geppaku); text-shadow: 0 0 6px rgba(232,228,216,.3); }
+      .door.move .eclipse, .door.unlock .eclipse, .door.locked .eclipse, .door.lock .eclipse { display: none; }
+      .door.locked, .door.lock { box-shadow: 0 0 0 1.2px #565064, inset 0 0 0 3px #151428, 0 3px 10px rgba(0,0,0,.6); }
+      .door.locked .ji, .door.lock .ji { -webkit-text-stroke-color: #8C8398; text-shadow: none; }
+      .door.locked .hoshi, .door.lock .hoshi { display: none; }
+      .door:active { transform: scale(.94); }
+
+      /* 下: 知らせ・札・計測 */
+      #bottom { position: fixed; z-index: 6; left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right)); bottom: max(8px, env(safe-area-inset-bottom));
+        display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+      #toast { align-self: center; max-width: min(460px, 100%); font-size: 14px; line-height: 1.6; padding: 8px 12px; border-radius: 9px; white-space: pre-line; text-align: center;
+        background: rgba(27,27,46,.92); border: 1px solid rgba(217,169,76,.35); opacity: 0; transition: opacity .25s; }
+      #toast.on { opacity: 1; }
+      /* 便7b直し: 行き止まり。屋敷全体に新しい扉も使える錠も無いとき、栞が知らせて「今日を終える」を出す（自動では終えない＝手帳を読み返せる） */
+      #dead { align-self: center; box-sizing: border-box; max-width: min(460px, 100%); display: none; pointer-events: auto; padding: 8px 12px 10px; border-radius: 12px; text-align: center;
+        background: rgba(27,27,46,.94); border: 1px solid rgba(217,169,76,.45); }
+      #dead.on { display: block; }
+      #dead p { margin: 0 0 8px; font-size: 14px; line-height: 1.6; color: var(--geppaku); }
+      #dead p b { color: var(--kindei-hi); font-weight: 700; margin-right: 2px; }
+      #dead button { min-height: 36px; padding: 0 18px; border-radius: 999px; font-size: 15px; letter-spacing: .1em; color: var(--kindei-ink); background: var(--kindei-hi); border: 1px solid var(--kindei); }
+      #dead button:active { transform: scale(.96); }
+      #cards.on ~ #dead, body.reading #dead, body.performing #dead, body.dayover #dead { display: none; }
+      @media (orientation: landscape) and (max-height: 520px) { #dead { align-self: flex-start; max-width: min(400px, 42vw); } }   /* 48vw だと右の縁が画面の真ん中の栞に届いた（568×320） */
+      #cards { display: none; pointer-events: auto;
+        max-height: calc(100vh - 120px);
+        max-height: calc(100dvh - 120px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+        overflow-y: auto; overscroll-behavior: contain; }
+      #cards.on { display: block; }
+      #cards .ask { font-size: 13px; color: var(--sub); text-align: center; margin: 0 0 6px; }
+      #cards .ask { box-sizing: border-box; width: fit-content; max-width: 100%; margin: 0 auto 6px; padding: 3px 10px; border-radius: 9px; background: rgba(19,19,32,.82); }
+      #cards .ask .lg { white-space: nowrap; } #cards .ask .lg b { color: var(--kindei-hi); font-weight: 600; }
+      /* 金の外枠がスクロール領域で切れないよう、行に余白を持たせる。 */
+      /* 便2d: 札は 3 列の格子（6 本の細い列を 2 本ずつ使う）。行の高さは全部そろう（1fr）。5 枚（占いの間の後）は 3＋2 で下の 2 枚を真ん中に */
+      #cards .row { display: grid; grid-template-columns: repeat(6, minmax(0, 62px)); grid-auto-rows: 1fr; gap: 8px; justify-content: center; padding: 2px 2px 14px; }
+      #cards .row .fuda { grid-column: span 2; }
+      #cards .row .fuda:nth-child(4):nth-last-child(2) { grid-column: 2 / span 2; }
+      #cards .row .fuda:nth-child(5):nth-last-child(1) { grid-column: 4 / span 2; }
+      #cards.on ~ #hud { display: none; }
+      /* 高さの低い横持ちは、説明を縮めず5枚を一段にする。さらに狭い画面では札の領域をスクロール。 */
+      @media (orientation: landscape) and (max-height: 520px) and (min-width: 700px) {
+        #cards .row.five { grid-template-columns: repeat(5, minmax(0, 132px)); }
+        #cards .row.five .fuda:nth-child(n) { grid-column: auto; }
+      }
+      @media (max-width: 360px) {
+        #cards .row { column-gap: 6px; }
+        #cards .ask { padding-inline: 2px; }
+        #cards .ask .lg { white-space: normal; }
+      }
+      /* 札（便2c）: 縦長の御札。藍の地に雲紋・細い金の枠と四隅の唐草と星・上に紅い蝕の月・中央に墨の筆の一字・下の帯に名と効き目 */
+      /* 便2d（オーナー 09-24「解説の文字情報の方が重要」）: 上の一字の枠は全札で同じ高さ（84px）に固定して字を小さめに、残りを帯（名・効き目・扉）に回す。札の高さは帯の長い札に合わせてそろう */
+      .fuda { position: relative; min-width: 0; min-height: 176px; padding: 0; border: 0; border-radius: 9px; text-align: center;
+        color: var(--geppaku); display: flex; flex-direction: column; overflow: hidden; transition: transform 90ms ease-out;
+        background: var(--kumo) center / 56px 36px, radial-gradient(ellipse 140% 90% at 50% 20%, #24234A, #141327 75%);
+        box-shadow: 0 0 0 1px #95713A, inset 0 0 0 4px #141327, inset 0 0 0 4.8px rgba(217,169,76,.7), 0 6px 16px rgba(0,0,0,.6); }
+      .fuda .k { position: absolute; z-index: 2; width: 22px; height: 22px; background: var(--sumi-kado) no-repeat; pointer-events: none; }
+      .fuda .k.tl { left: 6px; top: 6px; } .fuda .k.tr { right: 6px; top: 6px; transform: scaleX(-1); }
+      .fuda .obi::after { /* 帯の下の金の小さな飾り（下の隅飾りは文字に重なるので置かない） */
+        content: ""; position: absolute; left: 50%; bottom: 5px; width: 36px; height: 1px; margin-left: -18px; background: linear-gradient(90deg, transparent, var(--kindei), transparent); }
+      .fuda .eclipse { position: absolute; top: 12px; left: 50%; width: 16px; height: 16px; margin-left: -8px; border-radius: 999px;
+        background: radial-gradient(circle at 64% 36%, #141327 40%, transparent 43%), var(--shokko); box-shadow: 0 0 0 1.2px var(--kindei), 0 0 10px rgba(201,58,46,.35); }
+      .fuda .hana { position: absolute; top: 32px; left: 50%; width: 44px; margin-left: -22px; height: 1px; background: linear-gradient(90deg, transparent, var(--kindei), transparent); }
+      .fuda .ji { position: relative; flex: 0 0 84px; height: 84px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding-top: 30px; padding-bottom: 4px; overflow: hidden;
+        font-family: var(--fude); font-size: 40px; line-height: 1; color: var(--sumi); -webkit-text-stroke: 3.2px var(--kindei-hi); paint-order: stroke fill;
+        text-shadow: 0 0 16px rgba(240,206,126,.35); }
+      .fuda .ji::before { /* 字の後ろの金のかすれ（流れ） */
+        content: ""; position: absolute; left: 14%; right: 14%; top: 56%; height: 16px; border-radius: 999px;
+        background: radial-gradient(ellipse at 40% 50%, rgba(217,169,76,.28), transparent 70%); transform: rotate(-12deg); }
+      /* 便3a: 一字の横に、置いたときの間取り図（北が上・金の矢＝進める・×＝壁になる）。枠（84px）は変えない */
+      .fuda .ji { gap: 4px; padding-bottom: 1px; }   /* 便3b: 図を 46→50px に（下の余白 4→1px で金の小線の下に収める） */
+      .fuda .ji .jc { position: relative; }
+      .fuda .ji svg.zu { position: relative; flex: 0 0 auto; width: 50px; height: 50px; overflow: visible; align-self: flex-end; }   /* 金の小線（上から 33px）の下・枠の下端 1px の上に収める */
+      @media (max-width: 360px) { .fuda .ji { gap: 3px; } .fuda .ji svg.zu { width: 42px; height: 42px; } }
+      /* 便3b: 印をはっきり（▲は大きく暗い縁取り・×と白い棒は太く・区画の線も太く） */
+      .zu .c { fill: #4A3A26; stroke: var(--kindei-hi); stroke-width: 1.8; }
+      .zu .nb { fill: #24233F; stroke: rgba(217,169,76,.55); stroke-width: 1.1; }
+      .zu .emp { fill: none; stroke: rgba(157,147,181,.6); stroke-width: 1.1; stroke-dasharray: 2 2; }
+      .zu .edge { stroke: #9D93B5; stroke-width: 2.6; stroke-linecap: round; }
+      .zu .ar { fill: var(--kindei-hi); stroke: #141327; stroke-width: .9; stroke-linejoin: round; }
+      .zu .ar.lk { fill: var(--shokko); stroke: var(--kindei-hi); stroke-width: 1; }
+      .zu .in { stroke: var(--geppaku); stroke-width: 3.6; stroke-linecap: round; }
+      .zu .x { stroke: #E8E4D8; stroke-width: 3.4; stroke-linecap: round; }
+      .zu .dot { fill: var(--geppaku); }
+      .zu .okd { fill: var(--shokko); }
+      .fuda .obi { position: relative; flex: 1 1 auto; min-height: 92px; box-sizing: border-box; padding: 6px 8px 12px; background: linear-gradient(#100E1C, #0C0B16); border-top: 1px solid rgba(217,169,76,.55); }
+      .fuda .nm { display: block; font-size: 14px; font-weight: 700; letter-spacing: .12em; color: var(--kindei-hi); line-height: 1.3; }
+      .fuda .ef { display: block; font-size: 12px; line-height: 1.45; color: var(--geppaku); margin-top: 2px; }
+      .fuda .dr { display: block; font-size: 12px; line-height: 1.4; color: var(--sub); margin-top: 2px; }
+      .fuda:active { transform: scale(.965); }
+      /* 便7b直し3: 背の低い狭い横持ち（568×320・667×375）は札を横組みに（左に一字と図・右に帯）。縦組みだと札 176px＋説明で、説明の下が切れた（欄の中身 260px／見えていた 178px） */
+      @media (orientation: landscape) and (max-height: 400px) and (max-width: 699px) {
+        #cards .row { grid-template-columns: repeat(6, minmax(0, 1fr)); padding-bottom: 8px; }
+        #cards .ask { margin-bottom: 4px; padding: 2px 10px; }
+        .fuda { flex-direction: row; min-height: 0; }
+        .fuda .ji { flex: 0 0 64px; width: 64px; height: auto; flex-direction: column; justify-content: flex-start; padding: 26px 2px 6px; gap: 2px; font-size: 26px; }
+        .fuda .ji::before { top: 30%; }
+        .fuda .ji svg.zu { width: 40px; height: 40px; align-self: center; }
+        .fuda .eclipse { top: 6px; left: 32px; }
+        .fuda .hana { top: 24px; left: 32px; }
+        .fuda .k.tr { display: none; }
+        .fuda .obi { min-height: 0; border-top: 0; border-left: 1px solid rgba(217,169,76,.55); padding: 6px 8px 10px; display: flex; flex-direction: column; justify-content: center; }
+      }
+      #hud { align-self: flex-start; max-width: 100%; background: rgba(19,19,32,.72); border: 1px solid rgba(217,169,76,.22); border-radius: 9px;
+        padding: 4px 8px; font-size: 12px; line-height: 1.5; color: var(--sub); font-family: var(--gothic); }
+      #hud b { color: var(--geppaku); font-weight: 500; }
+      #hud div:empty { display: none; }
+      /* 便7b: 開発用の欄（せり上がりの切替・模様の切替・読込や描画の行）は ?dev=1 か ?seed= の検分のときだけ。不具合の行（#err）は誰にでも出す */
+      body:not(.dev) #rise, body:not(.dev) #tileBtn, body:not(.dev) #hud > div:not(#err) { display: none; }
+      body:not(.dev) #hud:not(:has(#err:not(:empty))) { display: none; }
+      #err { color: var(--kindei-hi); }
+
+      #dayend { position: fixed; inset: 0; z-index: 10; display: none; align-items: center; justify-content: center; background: rgba(13,13,23,.55); }
+      #dayend.on { display: flex; }
+      #dayend .card h2 { margin: 0 0 8px; font-size: 22px; letter-spacing: .15em; color: var(--kindei-hi); font-weight: 600; }
+      #dayend .card p { font-size: 14px; color: var(--geppaku); margin: 0 0 6px; }
+      #dayend .card .s { font-size: 12px; color: var(--sub); margin-bottom: 14px; }
+      /* 便7b直し3: 「今日は、ここまで」の間も手帳と見取り図は押せる（DEVELOPMENT 便7b直し⑤「押すまでは手帳を読み返せる」）。覆いの上に二つだけ出す。見取り図の間は覆いを下げる（「部屋へ戻る」で戻る） */
+      body.dayover #bookBtn, body.dayover #mapBtn { z-index: 11; }
+      body.dayover.map #dayend { display: none; }
+      @media (orientation: landscape) and (max-height: 520px) { #dayend { align-items: flex-end; padding-bottom: max(8px, env(safe-area-inset-bottom)); } }   /* 背の低い横持ちは札を下へ（上の手帳・見取り図の押し所に掛けない） */
+      .primary { min-height: 44px; padding: 0 22px; border-radius: 999px; font-size: 16px; letter-spacing: .12em; color: var(--kindei-ink); background: var(--kindei-hi); border: 0; }
+    </style>
+    <link rel="stylesheet" href="story.css">
+    <link rel="stylesheet" href="ceremony.css">
+  </head>
+  <body>
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+    <div id="over"><div id="labs"></div><div id="doors"></div></div>
+    <div id="top">
+      <div id="stat">—</div>
+      <div id="rise" role="group" aria-label="せり上がりの速さ">
+        <span>せり上がり<br>（秒）</span>
+        <button type="button" data-sec="0.6" aria-pressed="false">0.6</button>
+        <button type="button" data-sec="0.9" aria-pressed="false">0.9</button>
+        <button type="button" data-sec="1.2" aria-pressed="false">1.2</button>
+      </div>
+    </div>
+    <button type="button" id="mapBtn" aria-pressed="false">見取り図</button>
+    <button type="button" id="tileBtn" aria-pressed="true" aria-label="共通模様（土壁・床板・襖の地）の切り替え">模様 <b>あり</b></button>
+    <button type="button" id="bookBtn" disabled>手帳 0 / 3</button>
+    <div id="say" role="status" aria-live="polite"></div>
+    <div id="bottom">
+      <div id="toast" role="status" aria-live="polite"></div>
+      <div id="cards" class=""><p class="ask">置く部屋を一枚えらぶ（見た札は戻せない）<br><span class="lg">図は進む向きが上　<b>▲</b>進める　<b>×</b>壁になる　<b>●</b>いまの部屋</span></p><div class="row" id="cardRow"></div></div>
+      <div id="dead" role="status" aria-live="polite"><p id="deadText"></p><button type="button" id="deadBtn">今日を終える</button></div>
+      <div id="here" aria-live="polite"><span class="nm"></span><span class="ef"></span></div>
+      <div id="hud">
+        <div id="hud-load"><b>読込</b>: 待っています</div>
+        <div id="hud-chibi"><b>ちび</b>: まだ</div>
+        <div id="hud-save"><b>記録</b>: まだ</div>
+        <div id="hud-fps"><b>描画</b>: 測っています</div>
+        <div id="hud-art"></div>
+        <div id="hud-tile"></div>
+        <div id="hud-check"></div>
+        <div id="err"></div>
+      </div>
+    </div>
+    <div id="dayend"><div class="card"><h2>今日は、ここまで。</h2><p id="deWhy"></p><p class="s" id="deSum"></p><button type="button" class="primary" id="deNext">次の朝へ</button></div></div>
+    <dialog id="storyDialog" aria-labelledby="storyTitle"><header class="story-head"><div class="story-heading"><p class="story-kicker" id="storyKicker"></p><h2 id="storyTitle"></h2></div><button type="button" id="storyClose">閉じる</button></header><div id="storyBody"></div></dialog>
+    <script src="story.js"></script>
+    <script src="ceremony.js"></script>
+    <div id="veil"><div class="ld">
+      <div class="moon" aria-hidden="true"></div>
+      <h1>ひとよ屋敷</h1>
+      <div class="sub">一夜かぎりの間取り</div>
+      <div class="fan" id="fanNote">『月蝕綺譚 -Luna Occulta-』非公式二次創作</div>
+      <svg class="plan" id="plan" viewBox="0 0 100 100" aria-hidden="true"></svg>
+      <div class="line"><i id="bar"></i></div>
+      <div class="num" id="num">屋敷を取り寄せています</div>
+      <div class="tip" id="tip"></div>
+      <div class="slow" id="slow">回線が細いと、三十秒ほどかかることがあります。<br>二度目からは端末に残るので、すぐに開きます。</div>
+    </div></div>
+    <script src="Build/HitoyoBin7bFix3.loader.js"></script>
+    <script>
+      (function () {
+        document.addEventListener('gesturestart', function (e) { e.preventDefault(); }, { passive: false });
+        var lastTouch = 0;
+        document.addEventListener('touchend', function (e) { var n = Date.now(); if (n - lastTouch < 350 && !(e.target.closest && e.target.closest('button'))) e.preventDefault(); lastTouch = n; }, { passive: false });
+
+        var K = window.__kitan, HY = window.__hitoyo;
+        // 便7b: 開発用の欄は ?dev=1 か ?seed=（検分の開き方）のときだけ見せる。遊ぶ人の URL には付かない。
+        var QS = new URLSearchParams(location.search), DEV = QS.get('dev') === '1' || QS.has('seed');
+        document.body.classList.toggle('dev', DEV); HY.dev = DEV;
+        function sec(ms) { return (ms / 1000).toFixed(1); }
+        function el(id) { return document.getElementById(id); }
+        function send(method, arg) { if (window.unityInstance) window.unityInstance.SendMessage('Hitoyo', method, String(arg)); }
+        var canvas = el('unity-canvas');
+        var DIRNAME = { N: '北', E: '東', S: '南', W: '西' };
+        // 札の一字（部屋の札 id → 筆の字）
+        var JI = { rouka: '廊', zashiki: '座', hidari: '左', migi: '右', nando: '納', ido: '井', mayoi: '迷', uranai: '占', shoin: '書', saidan: '祭', kura: '蔵', kakushi: '隠' };
+        var KIND = { draft: ['扉', 'の扉をひらく（札が出る）'], move: ['進', 'の部屋へ移る'], unlock: ['鍵', 'の錠を鍵で外して入る'], locked: ['錠', 'は錠がかかっている'], lock: ['錠', 'は奥の間の錠'] };
+
+        // せり上がりの速さ（?rise= で開ける。押したら URL も書き換える）
+        function paintRise(s) { Array.prototype.forEach.call(document.querySelectorAll('#rise button'), function (b) { b.setAttribute('aria-pressed', Math.abs(parseFloat(b.dataset.sec) - s) < 1e-3 ? 'true' : 'false'); }); }
+        Array.prototype.forEach.call(document.querySelectorAll('#rise button'), function (b) {
+          b.addEventListener('click', function () {
+            send('SetRise', b.dataset.sec);
+            try { var u = new URL(location.href); u.searchParams.set('rise', b.dataset.sec); history.replaceState(null, '', u.toString()); } catch (e) {}
+          });
+        });
+        el('deNext').addEventListener('click', function () { send('NextDay', ''); });
+        el('deadBtn').addEventListener('click', function () { send('EndToday', ''); });
+        el('mapBtn').addEventListener('click', function () { send('ToggleMap', ''); });
+        // 便3b: 共通模様の試し（?tile=1 で最初から「あり」。押したら URL も書き換える＝そのまま人に渡せる）
+        var tileWant = new URLSearchParams(location.search).get('tile') !== '0';
+        function paintTile(on) { var b = el('tileBtn'); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.innerHTML = '模様 <b>' + (on ? 'あり' : 'なし') + '</b>'; }
+        paintTile(tileWant);
+        el('tileBtn').addEventListener('click', function () {
+          tileWant = !tileWant; paintTile(tileWant);
+          if (window.unityInstance) window.unityInstance.SendMessage('HitoyoRoomArt', 'SetTile', tileWant ? '1' : '0');
+          try { var u = new URL(location.href); u.searchParams.set('tile', tileWant ? '1' : '0'); history.replaceState(null, '', u.toString()); } catch (e) {}
+        });
+        function paintView(v) {
+          var b = el('mapBtn'); b.setAttribute('aria-pressed', v.map ? 'true' : 'false'); document.body.classList.toggle('map', !!v.map);
+          b.textContent = v.map ? '部屋へ戻る' : '見取り図';
+          b.style.display = v.pinned ? 'none' : '';
+        }
+
+        // 便7a: 栞の一言。同時に一つまで（新しいものが古いものを置き換える）。s1 は最初に扉を押すまで・s2 は札を選ぶまで・ほかは時間で消える。音は鳴らさない。
+        var sayTimer = 0, sayUntil = '';
+        HY.says = [];
+        function sayHide() { el('say').classList.remove('on'); sayUntil = ''; clearTimeout(sayTimer); HY.say = null; requestAnimationFrame(layout); }
+        function sayShow(m) {
+          clearTimeout(sayTimer);
+          if (!m.text) { sayHide(); return; }
+          var n = el('say'); n.textContent = ''; var b = document.createElement('b'); b.textContent = '栞'; n.appendChild(b); n.appendChild(document.createTextNode('「' + m.text + '」'));
+          n.dataset.id = m.id; sayUntil = m.until || 'time'; n.classList.add('on');
+          HY.say = { id: m.id, until: sayUntil, at: Math.round(performance.now()) }; HY.says.push({ id: m.id, text: m.text, until: sayUntil, at: HY.say.at });
+          if (sayUntil === 'time') sayTimer = setTimeout(sayHide, m.ms || 6000);
+          requestAnimationFrame(layout);
+        }
+        var toastTimer = 0;
+        function toast(t) { var n = el('toast'); n.textContent = t; n.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { n.classList.remove('on'); }, 2600 + t.length * 45); }
+
+        function place(node, x, y) {
+          var r = canvas.getBoundingClientRect();
+          node.style.left = (r.left + x * r.width).toFixed(1) + 'px';
+          node.style.top = (r.top + y * r.height).toFixed(1) + 'px';
+        }
+
+        // ---- 押し所と名札の置き場（便2改・便2d） ----
+        // 扉の押し所（便2d）: 部屋の内側。Unity が「扉の口の中心（床）から内側へ入れた点」を画面へ投影して送る（x,y）。その点にそのまま置く（足し算で動かさない）。
+        //   検査: 丸の中心と投影点のずれ（px）・丸と栞の重なり・画面の外 を数える。?doorshift=px でわざとずらすと落ちる。
+        // 名札: 押し所・上の帯・見取り図のボタンに重なったら、重ならない所まで押しのける。押しのけきれなければ出さない。
+        var lastDoors = null, lastLabels = null;
+        var doorButtons = Object.create(null); // 押してから離すまで、同じ方向のDOMを維持する。
+        var HALF = 25, GAP = 6;
+        var NOFIX = new URLSearchParams(location.search).get('labfix') === '0';   // 検分: 名札を押しのけない（重なりを検査が数えるか）
+        var DSHIFT = parseFloat(new URLSearchParams(location.search).get('doorshift')) || 0;   // 検分: 丸をわざとずらす（ずれの検査が落ちるか）
+        function rectOf(n) { var r = n.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; }
+        function hit(a, b, m) { m = m || 0; return a.l < b.r + m && b.l < a.r + m && a.t < b.b + m && b.t < a.b + m; }
+        function layout() {
+          var R = canvas.getBoundingClientRect(), L = HY.lay; L.runs++;
+          // 便7a: 札が出ている間に栞の一言が出ていたら、札の領域の上端を一言の下に収める（背の低い横持ちで重なった）。札の領域はもともと縦にスクロールできる。
+          var cdEl = el('cards'), sayEl = el('say'); cdEl.style.maxHeight = '';
+          if (cdEl.classList.contains('on')) sayEl.style.top = sayEl.style.left = sayEl.style.maxWidth = '';   // 便7b直し3: 札の間は一言を決まった置き場に戻す（避けた置き場のまま札を縮めない）
+          if (cdEl.classList.contains('on') && sayEl.classList.contains('on')) {
+            var sr = sayEl.getBoundingClientRect(), cr = cdEl.getBoundingClientRect();
+            if (cr.top < sr.bottom + 8) cdEl.style.maxHeight = Math.max(96, Math.floor(cr.bottom - sr.bottom - 8)) + 'px';
+          }
+          var topR = rectOf(el('top')), mapR = el('mapBtn').style.display === 'none' ? null : rectOf(el('mapBtn'));
+          var ui = [topR]; if (mapR) ui.push(mapR); if (DEV) ui.push(rectOf(el('tileBtn'))); ui.push(rectOf(el('bookBtn')));
+          var box = el('doors'), drs = [], activeDirs = Object.create(null);
+          var m = lastDoors;
+          if (m && m.list.length) {
+            L.withDoors++;
+            var rx0 = R.left + m.rx0 * R.width, rx1 = R.left + m.rx1 * R.width, ry0 = R.top + m.ry0 * R.height, ry1 = R.top + m.ry1 * R.height;
+            if (m.settled) {   // 部屋の大きさと位置は、カメラが落ち着いた画面で数える
+              L.settledN++;
+              L.roomWMin = Math.min(L.roomWMin, (rx1 - rx0) / R.width); L.roomWMax = Math.max(L.roomWMax, (rx1 - rx0) / R.width);
+              var rcy = ((ry0 + ry1) / 2 - R.top) / R.height; L.roomCyMin = Math.min(L.roomCyMin, rcy); L.roomCyMax = Math.max(L.roomCyMax, rcy);
+            }
+            var chR = m.cx1 > m.cx0 ? { l: R.left + m.cx0 * R.width, r: R.left + m.cx1 * R.width, t: R.top + m.cy0 * R.height, b: R.top + m.cy1 * R.height } : null;
+            m.list.forEach(function (d) {
+              // 丸は投影点にそのまま置く（寄り・引き・移動中も Unity がカメラの替わるたびに送り直す）
+              var px = R.left + d.x * R.width + DSHIFT, py = R.top + d.y * R.height + DSHIFT;
+              var k = KIND[d.kind] || ['扉', ''];
+              var b = doorButtons[d.dir]; activeDirs[d.dir] = true;
+              if (!b) {
+                b = document.createElement('button'); b.type = 'button'; b.dataset.dir = d.dir;
+                b.innerHTML = '<span class="hoshi"></span><span class="eclipse"></span><span class="ji"></span>';
+                b.addEventListener('click', function () { if (sayUntil === 'door') sayHide(); send('Door', b.dataset.dir); });
+                doorButtons[d.dir] = b; box.appendChild(b);
+              }
+              b.className = 'door ' + d.kind;
+              var glyph = b.querySelector('.ji'); if (glyph.textContent !== k[0]) glyph.textContent = k[0];
+              b.setAttribute('aria-label', DIRNAME[d.dir] + k[1] + (d.to ? '（' + d.to + '）' : ''));
+              b.style.left = px.toFixed(1) + 'px'; b.style.top = py.toFixed(1) + 'px';
+              drs.push(b);
+              var br = b.getBoundingClientRect(), cxp = br.left + br.width / 2, cyp = br.top + br.height / 2;
+              var dev = Math.hypot(cxp - (R.left + d.x * R.width), cyp - (R.top + d.y * R.height));
+              L.doorN++; L.devMax = Math.max(L.devMax, dev); if (dev > 2) { L.devBad++; L.worst = 'dev ' + d.dir + ' ' + dev.toFixed(1); }
+              if (chR && hit(rectOf(b), chR)) { if (m.settled) { L.doorChibi++; L.worst = 'chibi ' + d.dir; } else L.doorChibiMoving++; }   // 栞と重なる（落ち着いた画面／寄りきる途中は別に数える）
+            });
+          }
+          Object.keys(doorButtons).forEach(function (dir) {
+            if (!activeDirs[dir]) { doorButtons[dir].remove(); delete doorButtons[dir]; }
+          });
+          var dRects = drs.map(rectOf);
+          dRects.forEach(function (r, i) {
+            L.minDoor = Math.min(L.minDoor, r.w, r.h);
+            if (r.l < R.left - 0.5 || r.t < R.top - 0.5 || r.r > R.right + 0.5 || r.b > R.bottom + 0.5) { L.offscreen++; L.worst = 'offscreen ' + drs[i].dataset.dir; }
+            ui.forEach(function (u) { if (hit(r, u)) { L.hitUi++; L.worst = 'ui ' + drs[i].dataset.dir; } });
+            for (var j = i + 1; j < dRects.length; j++) if (hit(r, dRects[j])) { L.doorDoor++; L.worst = 'door-door'; }
+          });
+          var lbox = el('labs'); lbox.textContent = '';
+          var low = [rectOf(el('hud'))]; if (el('cards').classList.contains('on')) low.push(rectOf(el('cards')));   // 名札は下の札・計測の札の裏に隠さない
+          if (el('here').classList.contains('on') && !el('cards').classList.contains('on')) low.push(rectOf(el('here')));
+          if (el('say').classList.contains('on')) low.push(rectOf(el('say')));
+          if (el('dead').classList.contains('on')) low.push(rectOf(el('dead')));   // 便7b直し: 行き止まりの知らせの下に名札を隠さない   // 便7a: 栞の一言が出ている間は、名札をその下に隠さない
+          var obst = dRects.concat(ui, low), placed = [];
+          (lastLabels || []).forEach(function (l) {
+            var x = R.left + l.x * R.width, y = R.top + l.y * R.height;
+            if (x < R.left || x > R.right || y < R.top || y > R.bottom) return;      // 画面の外の部屋（寄りで端に切れた部屋）は出さない
+            var n = document.createElement('div'); n.className = 'lab'; n.textContent = l.text; lbox.appendChild(n);
+            n.style.left = x.toFixed(1) + 'px'; n.style.top = y.toFixed(1) + 'px';
+            var r = rectOf(n), w = r.w, h = r.h;
+            function at(px, py) { return { l: px - w / 2, r: px + w / 2, t: py - h / 2, b: py + h / 2 }; }
+            function bad(q) { if (q.l < R.left || q.r > R.right || q.t < R.top || q.b > R.bottom) return true; return obst.concat(placed).some(function (o) { return hit(q, o, 3); }); }
+            var q = at(x, y);
+            if (bad(q) && !NOFIX) {
+              var ok = null;
+              for (var s = 6; s <= 72 && !ok; s += 6)
+                [[0, -1], [0, 1], [-1, 0], [1, 0], [-.7, -.7], [.7, -.7], [-.7, .7], [.7, .7]].some(function (v) { var c = at(x + v[0] * s, y + v[1] * s); if (!bad(c)) { ok = [x + v[0] * s, y + v[1] * s]; return true; } return false; });
+              if (ok) { n.style.left = ok[0].toFixed(1) + 'px'; n.style.top = ok[1].toFixed(1) + 'px'; q = at(ok[0], ok[1]); L.moved++; }
+              else { n.remove(); L.hidden++; return; }
+            }
+            placed.push(q);
+          });
+          Array.prototype.forEach.call(lbox.children, function (n) { var r = rectOf(n); dRects.forEach(function (d) { if (hit(r, d)) { L.overlapAfter++; L.worst = 'label-door ' + n.textContent; } }); });
+          sayAvoid(dRects, ui);
+          // 便3b: 名札どうし・帯やボタンとの重なり（どの見せ方でも）と、見取り図で全部の部屋の名が出たか（札が出ていないとき）
+          var labs = Array.prototype.map.call(lbox.children, rectOf);
+          labs.forEach(function (a, i) { for (var j = i + 1; j < labs.length; j++) if (hit(a, labs[j])) HY.labLab++; ui.concat(low).forEach(function (u) { if (hit(a, u)) HY.labLab++; }); });
+          if (lastLabelsMap && !el('cards').classList.contains('on') && lastLabels) {
+            var M = HY.maplab; M.runs++; M.want += lastLabels.length; M.shown += labs.length;
+            if (labs.length < lastLabels.length) { M.hidden += lastLabels.length - labs.length; M.worst = 'hidden ' + (lastLabels.length - labs.length) + '/' + lastLabels.length; }
+            labs.forEach(function (a) { if (a.l < R.left || a.r > R.right || a.t < R.top || a.b > R.bottom) M.offscreen++; });
+            labs.forEach(function (a, i) { for (var j = i + 1; j < labs.length; j++) if (hit(a, labs[j])) M.overlap++; });
+          }
+        }
+        // 便7b直し3: 栞の一言を扉の丸から避ける（名札と同じ考え方を丸にも）。320×568 と横持ちで、最初の北の扉が吹き出しの裏に隠れた。
+        //   決まった置き場（CSS）→ 下の帯の上 → 左の列（手帳の押し所の下）→ 左下 → 右の列 の順に試し、丸と押し所と下の帯に掛からない最初の所に置く。
+        //   札が出ている間は動かさない（札の領域が一言の下に縮む＝便7a）。?saybreak=1 は避けない（検査が落ちるか）
+        var SAYBREAK = new URLSearchParams(location.search).get('saybreak') === '1';
+        function sayAvoid(dRects, ui) {
+          var s = el('say'); s.classList.remove('yield');
+          if (!s.classList.contains('on') || SAYBREAK) { s.style.top = s.style.left = s.style.maxWidth = ''; return; }
+          if (el('cards').classList.contains('on')) { s.style.top = s.style.left = s.style.maxWidth = ''; return; }
+          var W = innerWidth, H = innerHeight, land = W > H && H <= 520;
+          var bt = rectOf(el('bookBtn')), mp = el('mapBtn').style.display === 'none' ? null : rectOf(el('mapBtn'));
+          var low = []; ['here', 'dead'].forEach(function (id) { var n = el(id); if (n.classList.contains('on') && getComputedStyle(n).display !== 'none') low.push(rectOf(n)); });
+          var lowTop = low.reduce(function (a, r) { return Math.min(a, r.t); }, H - 8);
+          var hudN = el('hud'), hud = getComputedStyle(hudN).display !== 'none' && hudN.getBoundingClientRect().width > 0 ? rectOf(hudN) : null;   // 開発用の欄（?seed= / ?dev=1）は軽く避ける（押し所を覆うよりはよい）
+          var colW = Math.max(150, Math.min(240, (mp ? mp.l : W) - 16));
+          var cands = [null,
+            function (h) { return { top: lowTop - 8 - h, left: 8, mw: Math.min(340, W - 16) }; },
+            function (h) { return { top: bt.b + 8, left: 8, mw: land ? Math.min(220, W / 2 - 60) : Math.min(340, W - 16) }; },
+            function (h) { return { top: H - 8 - h, left: 8, mw: land ? Math.min(220, W / 2 - 60) : Math.min(340, W - 16) }; },
+            function (h) { return { top: (mp ? mp.b : bt.b) + 8, left: Math.max(8, W - 8 - Math.min(220, W / 2 - 60)), mw: Math.min(220, W / 2 - 60) }; },
+            function (h) { var st = rectOf(el('stat')), l = st.r + 8, r = (mp && mp.t < 8 + h) ? mp.l - 8 : W - 8; return { top: 8, left: l, mw: Math.max(120, r - l) }; }];   // 上の帯の右（日・歩の札の横）
+          // 重み: 扉の丸 100・押し所（上の帯・手帳・見取り図）50・下の帯と行き止まりの知らせ 20・開発用の欄 1（どこにも収まらないときは、押し所より開発用の欄に掛ける）
+          // 上の帯は箱全体（横いっぱい）でなく、中の札（日・歩）と開発用のせり上がりの切替だけを数える（帯の右の空きを使えるように）
+          var uiS = []; ['stat', 'rise', 'mapBtn', 'bookBtn', 'tileBtn'].forEach(function (id) { var n = el(id); if (getComputedStyle(n).display !== 'none' && n.getBoundingClientRect().width > 0) uiS.push(rectOf(n)); });
+          var obst = dRects.map(function (r) { return { l: r.l - 4, r: r.r + 4, t: r.t - 4, b: r.b + 4, w: 100 }; })
+            .concat(uiS.map(function (r) { return { l: r.l, r: r.r, t: r.t, b: r.b, w: 50 }; }), low.map(function (r) { return { l: r.l, r: r.r, t: r.t, b: r.b, w: 20 }; }), hud ? [{ l: hud.l, r: hud.r, t: hud.t, b: hud.b, w: 1 }] : []);
+          function cost(r, hard) { var c = 0; if (r.t < 0 || r.l < 0 || r.r > W || r.b > H) c += 1e6;
+            obst.forEach(function (o) { if (hard && o.w < 20) return; var w = Math.min(r.r, o.r) - Math.max(r.l, o.l), h = Math.min(r.b, o.b) - Math.max(r.t, o.t); if (w > 0 && h > 0) c += w * h * o.w; }); return c; }
+          var best = null;
+          for (var i = 0; i < cands.length; i++) {
+            if (!cands[i]) { s.style.top = s.style.left = s.style.maxWidth = ''; }
+            else { s.style.maxWidth = cands[i](0).mw + 'px'; var h = s.getBoundingClientRect().height, p = cands[i](h); s.style.top = p.top.toFixed(1) + 'px'; s.style.left = p.left.toFixed(1) + 'px'; s.style.maxWidth = p.mw + 'px'; }
+            var c = cost(rectOf(s)); if (!best || c < best.c) best = { c: c, hard: cost(rectOf(s), true), i: i, top: s.style.top, left: s.style.left, mw: s.style.maxWidth };
+            if (c === 0) break;
+          }
+          s.style.top = best.top; s.style.left = best.left; s.style.maxWidth = best.mw;
+          HY.sayAt = best.i; HY.sayCost = best.c;
+          // どこに置いても扉・押し所・知らせに掛かる（背の低い横持ちで行き止まりの知らせと重なったときなど）: 時間で消える一言は、その間だけ引っ込める（扉を隠すよりよい）。
+          //   最初の扉を選ぶまでの s1・札を選ぶまでの s2 は引っ込めない（言わないと分からない）。
+          if (best.hard > 0 && sayUntil === 'time') { s.classList.add('yield'); HY.sayYield = (HY.sayYield || 0) + 1; }
+        }
+        var lastLabelsMap = false;
+        // 便3b: 寄りのとき今いる部屋の名が下の帯に出ているか（落ち着いた時点＝state が来るたびに数える）。?herebreak=1 で帯に違う名を出す（検査が落ちるか）
+        var HEREBREAK = new URLSearchParams(location.search).get('herebreak') === '1';
+        function hereVerify(st) {
+          if (st.map || st.cards || st.dayOver || !st.rooms) return;
+          var room = null; st.rooms.forEach(function (r) { if (r.x === st.px && r.y === st.py) room = r; }); if (!room) return;
+          var H = HY.here, h = el('here'), R = canvas.getBoundingClientRect(), r = h.getBoundingClientRect(); H.n++; H.kinds[room.id] = 1;
+          var ok = h.classList.contains('on') && getComputedStyle(h).display !== 'none' && h.querySelector('.nm').textContent === room.name
+            && r.width > 0 && r.left >= R.left - .5 && r.right <= R.right + .5 && r.top >= R.top - .5 && r.bottom <= R.bottom + .5;
+          if (ok) H.ok++; else { H.bad++; H.worst = room.id + ' 帯「' + h.querySelector('.nm').textContent + '」'; }
+        }
+        function sendDoorRadius() { var R = canvas.getBoundingClientRect(); if (R.height > 0) send('SetDoorRadius', (HALF / R.height).toFixed(5)); }   // 便2d: 丸の半径を Unity へ（北の丸が栞に重ならない高さを Unity が選ぶ）
+        window.addEventListener('resize', function () { sendDoorRadius(); requestAnimationFrame(function () {
+          layout(); if (el('cards').classList.contains('on')) HY.cardsCheck = cardsCheck(HY.cardsCheck);
+        }); });
+
+        // 便2d: 札の検査（出るたびに数える）。一字が上の枠に収まる／名・効き目・扉が帯に収まる（切れ・はみ出しなし）／並んだ札の高さが同じ／字は 12px 以上
+        function cardsCheck(acc) {
+          acc = acc || { shown: 0, cards: 0, jiOut: 0, obiOut: 0, heightMismatch: 0, small: 0, panelOut: 0, askOut: 0, frameOut: 0, unreachable: 0, jiH: [], worst: '' };
+          var fs = Array.prototype.slice.call(document.querySelectorAll('#cardRow .fuda')); if (!fs.length) return acc;
+          acc.shown++;
+          var panel = el('cards'), pr = panel.getBoundingClientRect(), ask = panel.querySelector('.ask'), ar = ask.getBoundingClientRect();
+          if (pr.left < -0.5 || pr.right > innerWidth + 0.5 || pr.top < -0.5 || pr.bottom > innerHeight + 0.5) { acc.panelOut++; acc.worst = 'cards viewport'; }
+          if (ar.left < pr.left - 0.5 || ar.right > pr.right + 0.5 || ask.scrollWidth > ask.clientWidth + 1) { acc.askOut++; acc.worst = 'ask width'; }
+          var canScroll = /auto|scroll/.test(getComputedStyle(panel).overflowY) && panel.scrollHeight > panel.clientHeight;
+          fs.forEach(function (f) {
+            var r = f.getBoundingClientRect(), st = panel.scrollTop;
+            // 札の金枠は外側へ1px描く。スクロール領域の端で枠だけ切れることも検出する。
+            if (r.left - 1 < pr.left - .25 || r.right + 1 > pr.right + .25 || r.top + st - 1 < pr.top - .25 || r.bottom + st + 1 > pr.top + panel.scrollHeight + .25) {
+              acc.frameOut++; acc.worst = 'frame clipped ' + f.dataset.id;
+            }
+            var vertical = r.top >= pr.top - 0.5 && r.bottom <= pr.bottom + 0.5;
+            var reachable = canScroll && r.top + st >= pr.top - 0.5 && r.bottom + st <= pr.top + panel.scrollHeight + 0.5;
+            if (r.left < pr.left - 0.5 || r.right > pr.right + 0.5 || (!vertical && !reachable)) { acc.unreachable++; acc.worst = 'unreachable ' + f.dataset.id; }
+          });
+          var hs = fs.map(function (f) { return Math.round(f.getBoundingClientRect().height); });
+          if (Math.max.apply(null, hs) - Math.min.apply(null, hs) > 1) { acc.heightMismatch++; acc.worst = 'height ' + hs.join('/'); }
+          fs.forEach(function (f) {
+            acc.cards++;
+            var ji = f.querySelector('.ji'), jr = ji.getBoundingClientRect();
+            // 字の墨の範囲（行の箱ではなく、字形そのもの＋縁取り）: 字の行の箱（Range）の上端に canvas の measureText の値を足して、基線と上下の張り出しを出す
+            var jt = ji.querySelector('.jc') || ji;
+            var rg = document.createRange(); rg.selectNodeContents(jt); var lb = rg.getBoundingClientRect();
+            var cs = getComputedStyle(ji), cx = (cardsCheck.cv || (cardsCheck.cv = document.createElement('canvas'))).getContext('2d');
+            cx.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily; var tm = cx.measureText(jt.textContent), sw = parseFloat(cs.webkitTextStrokeWidth || 0) / 2;
+            var base = lb.top + tm.fontBoundingBoxAscent;
+            var gr = { top: base - tm.actualBoundingBoxAscent - sw, bottom: base + tm.actualBoundingBoxDescent + sw, left: lb.left + tm.actualBoundingBoxLeft * -1 - sw, right: lb.left + tm.actualBoundingBoxRight + sw };
+            var hana = f.querySelector('.hana').getBoundingClientRect();
+            if (gr.top < hana.bottom - 0.5 || gr.bottom > jr.bottom + 0.5 || gr.left < jr.left || gr.right > jr.right) { acc.jiOut++; acc.worst = 'ji ' + f.dataset.id + ' ' + [gr.top, gr.bottom, hana.bottom, jr.bottom].map(Math.round).join(','); }
+            if (acc.jiH.indexOf(Math.round(jr.height)) < 0) acc.jiH.push(Math.round(jr.height));
+            // 便3a: 間取り図が一字の枠の中にあり、字と重ならない（金の線の下・札の内側の枠 5px の内）
+            var zu = ji.querySelector('svg.zu');
+            if (zu) { var zr = zu.getBoundingClientRect(), fr = f.getBoundingClientRect(); acc.zu = (acc.zu || 0) + 1;
+              if (zr.top < hana.bottom - 0.5 || zr.bottom > jr.bottom + 0.5 || zr.left < fr.left + 5 || zr.right > fr.right - 5 || (zr.left < gr.right && gr.left < zr.right && zr.top < gr.bottom && gr.top < zr.bottom)) { acc.zuOut = (acc.zuOut || 0) + 1; acc.worst = 'zu ' + f.dataset.id + ' ' + [zr.left - fr.left, fr.right - zr.right, gr.right - zr.left].map(Math.round).join(','); }
+              acc.zuW = Math.min(acc.zuW || 99, Math.round(zr.width)); }
+            var obi = f.querySelector('.obi'), or = obi.getBoundingClientRect();
+            if (obi.scrollHeight > obi.clientHeight + 1) { acc.obiOut++; acc.worst = 'obi-h ' + f.dataset.id; }
+            ['.nm', '.ef', '.dr'].forEach(function (q) {
+              var n = f.querySelector(q), r = n.getBoundingClientRect();
+              if (n.scrollWidth > n.clientWidth + 1 || r.left < or.left - 0.5 || r.right > or.right + 0.5 || r.bottom > or.bottom + 0.5) { acc.obiOut++; acc.worst = 'obi ' + f.dataset.id + q; }
+              if (parseFloat(getComputedStyle(n).fontSize) < 12) { acc.small++; acc.worst = 'small ' + f.dataset.id + q; }
+            });
+          });
+          return acc;
+        }
+        window.__hitoyoCardsCheck = function () { return cardsCheck(null); };
+
+        // ---- 便3a: 札の間取り図 ----
+        // Unity が札ごとに fate（置いたときの各辺 N,E,S,W: none|in|open|pass|wallE|wallN|lock）と nb（隣の区画: edge|empty|room|here|oku）を送る。
+        // 図は入っていく向きが上（便7b直し3。それまでは北が上で、南へ入る札では右折れの矢が左を指した）。中央＝この札の部屋・四方＝隣の区画。
+        //   ▲金＝扉が開く（空き＝次に札を置ける／隣とつながる）・▲紅＝奥の間の錠・白い棒＝入ってきた口・×＝扉はあるが壁になる（盤の端・隣に対の扉が無い）
+        // 検査: 選んだ札の図（印の置き場＝向きは図の幾何から読む）と、置いた後の実際（state の部屋の扉と隣）を突き合わせる。?fudabreak=1 は図を 90° ずらして描く（検査が落ちるか）
+        var ORD = ['N', 'E', 'S', 'W'], DV = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] }, OPP = { N: 'S', E: 'W', S: 'N', W: 'E' };
+        var FUDABREAK = new URLSearchParams(location.search).get('fudabreak') === '1';
+        var DNAME = { N: '北', E: '東', S: '南', W: '西' };
+        function fudaSay(c) {
+          var f = (c.fate || '').split(','); if (f.length !== 4) return '';
+          var w = { in: '入口', open: '開く', pass: 'つながる', wallE: '盤の端で壁', wallN: '隣のせいで壁', lock: '奥の間の錠' }, out = [];
+          ORD.forEach(function (d, i) { if (w[f[i]]) out.push(DNAME[d] + 'は' + w[f[i]]); });
+          return out.length ? '。置くと、' + out.join('・') : '';
+        }
+        // 便7b直し3: 図は「入っていく向き（扉の向き）が上」に回して描く＝右折れの矢はいつも右、入ってきた口（白い棒）はいつも下。?zunorth=1 は便7b直し2までの「北が上」（検査が落ちるか）
+        var ZUNORTH = new URLSearchParams(location.search).get('zunorth') === '1';
+        function zuTurn(up) { return ZUNORTH ? 0 : Math.max(0, ORD.indexOf(up)); }
+        function zuScreen(d, up) { return ORD[(ORD.indexOf(d) - zuTurn(up) + 4) % 4]; }   // 絶対の向き → 図の上での向き
+        function fudaMap(c, up) {
+          var f = (c.fate || '').split(','), nb = (c.nb || '').split(','); if (f.length !== 4 || nb.length !== 4) return null;
+          var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+          svg.setAttribute('viewBox', '0 0 44 44'); svg.setAttribute('class', 'zu'); svg.setAttribute('aria-hidden', 'true');
+          function add(tag, at, cls) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); if (cls) e.setAttribute('class', cls); svg.appendChild(e); return e; }
+          ORD.forEach(function (d0, i) {
+            var d = zuScreen(FUDABREAK ? ORD[(i + 1) % 4] : d0, up), v = DV[d], x = 15 + 15 * v[0], y = 15 + 15 * v[1];
+            if (nb[i] === 'edge') {   // 盤の端: 中央の区画の辺の外に線
+              var ex = 22 + v[0] * 8.5, ey = 22 + v[1] * 8.5;
+              add('line', { x1: ex - 7 * Math.abs(v[1]), y1: ey - 7 * Math.abs(v[0]), x2: ex + 7 * Math.abs(v[1]), y2: ey + 7 * Math.abs(v[0]) }, 'edge');
+            } else add('rect', { x: x + 1, y: y + 1, width: 12, height: 12, rx: 1.5 }, nb[i] === 'empty' ? 'emp' : 'nb');
+            if (nb[i] === 'here') add('circle', { cx: x + 7, cy: y + 7, r: 3 }, 'dot');
+            if (nb[i] === 'oku') add('circle', { cx: x + 7, cy: y + 7, r: 2.6 }, 'okd');
+          });
+          add('rect', { x: 15.5, y: 15.5, width: 13, height: 13, rx: 1.5 }, 'c');
+          ORD.forEach(function (d0, i) {
+            var d = zuScreen(FUDABREAK ? ORD[(i + 1) % 4] : d0, up), v = DV[d], k = f[i], e;
+            var px = -v[1], py = v[0];                  // 辺に沿う向き
+            var bx = 22 + v[0] * 7, by = 22 + v[1] * 7; // 辺の中点
+            if (k === 'open' || k === 'pass' || k === 'lock') {
+              var tx = 22 + v[0] * 16.5, ty = 22 + v[1] * 16.5, w = 6.5;   // 便3b: 5→6.5・先を 15→16.5
+              e = add('polygon', { points: [bx + px * w, by + py * w, tx, ty, bx - px * w, by - py * w].join(' ') }, 'ar' + (k === 'lock' ? ' lk' : ''));
+            } else if (k === 'in') {
+              e = add('line', { x1: bx, y1: by, x2: 22 + v[0] * 13, y2: 22 + v[1] * 13 }, 'in');
+            } else if (k === 'wallE' || k === 'wallN') {
+              var cx0 = 22 + v[0] * 10.5, cy0 = 22 + v[1] * 10.5, r = 3.8;   // 便3b: 3.2→3.8
+              e = document.createElementNS(NS, 'g'); e.setAttribute('class', 'x'); svg.appendChild(e);
+              [[-1, -1, 1, 1], [-1, 1, 1, -1]].forEach(function (q) { var l = document.createElementNS(NS, 'line'); l.setAttribute('x1', cx0 + q[0] * r); l.setAttribute('y1', cy0 + q[1] * r); l.setAttribute('x2', cx0 + q[2] * r); l.setAttribute('y2', cy0 + q[3] * r); e.appendChild(l); });
+            }
+            if (e) e.setAttribute('data-k', k === 'in' ? 'pass' : k === 'wallE' || k === 'wallN' ? 'wall' : k);
+          });
+          return svg;
+        }
+        // 図から「どの向きに何を描いたか」を幾何で読む（data-dir は持たせない＝描き違えを拾う）。便7b直し3: 読むのは図の上での向き（上＝入っていく向き）
+        function zuRead(card) {
+          var svg = card.querySelector('svg.zu'), out = { N: 'none', E: 'none', S: 'none', W: 'none' }; if (!svg) return null;
+          var R = svg.getBoundingClientRect(), cx = R.left + R.width / 2, cy = R.top + R.height / 2;
+          Array.prototype.forEach.call(svg.querySelectorAll('[data-k]'), function (e) {
+            var r = e.getBoundingClientRect(), dx = r.left + r.width / 2 - cx, dy = r.top + r.height / 2 - cy;
+            var d = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'E' : 'W') : (dy > 0 ? 'S' : 'N');
+            out[d] = e.getAttribute('data-k');
+          });
+          return out;
+        }
+        function fudaVerify(st) {
+          var P = HY.fudaPending; if (!P || !P.drawn || !st.rooms) return;
+          var room = null; st.rooms.forEach(function (r) { if (r.x === P.tx && r.y === P.ty) room = r; }); if (!room) return;
+          HY.fudaPending = null; var F = HY.fuda; F.checked++;
+          ORD.forEach(function (e) {
+            var want;
+            if (room.doors.indexOf(e) < 0) want = 'none';
+            else if (e === OPP[P.dir]) want = 'pass';
+            else {
+              var nx = P.tx + DV[e][0], ny = P.ty + DV[e][1], nr = null;
+              if (nx < 0 || ny < 0 || nx > 4 || ny > 4) want = 'wall';
+              else { st.rooms.forEach(function (r) { if (r.x === nx && r.y === ny) nr = r; });
+                want = !nr ? 'open' : nr.id === 'oku' ? 'lock' : nr.doors.indexOf(OPP[e]) < 0 ? 'wall' : 'pass'; }
+            }
+            F.dirs++; F.kinds[want] = (F.kinds[want] || 0) + 1;
+            if (P.drawn[zuScreen(e, P.dir)] !== want) { F.bad++; F.worst = P.id + ' (' + P.tx + ',' + P.ty + ') ' + e + ' 図 ' + P.drawn[e] + '／実際 ' + want; }
+          });
+        }
+
+        window.hitoyoUi = function (s) {
+          var m; try { m = JSON.parse(s); } catch (e) { return; }
+          switch (m.t) {
+            case 'riseEdge': HY.riseEdge=m; HY.riseEdges=HY.riseEdges||[]; HY.riseEdges.push(m); if (HY.riseEdges.length>600) HY.riseEdges.shift(); break;
+            case 'ceremony': window.HitoyoCeremony.receive(m); break;
+            case 'journal': case 'story': case 'guide': window.HitoyoStory.receive(m); break;
+            case 'say': sayShow(m); break;
+            case 'hud':
+              el('stat').innerHTML = '<b>' + m.day + '</b>日目<span class="k">歩</span><b>' + m.steps + '</b><span class="k">鍵</span><b>' + m.keys + '</b>';
+              HY.hud = m; break;
+            case 'rise': paintRise(m.sec); HY.rise = m.sec; break;
+            case 'toast': toast(m.text); HY.toasts.push(m.text); HY.toastAt = HY.toastAt || []; HY.toastAt.push({ text: m.text, at: performance.now() }); break;
+            // 便7b直し2: 拾える小物（納戸の鍵・井戸の桶）の見え方。検査が「入った直後は見えている／少し経つと消えている」を測る
+            case 'prop': m.at = performance.now(); HY.prop = m; HY.props = HY.props || []; HY.props.push(m); if (HY.props.length > 200) HY.props.shift(); break;
+            case 'under': HY.under = m; break;
+            case 'checkDone': HY.checkDone = m.text; break;
+            // 便7b: 記録の状態（書けたか・続きからか）。満願の画面と心得の一文が見る。開発用の隅の行にも出す
+            case 'save': HY.save = m; window.kitanStatus('save', '記録: ' + (!m.write ? '書かない（検分）' : m.ok ? (m.resumed ? '続きから（' + (m.from === 'prev' ? '一つ前の写し' : '記録') + '）・' : '') + m.count + ' 回書いた・' + m.bytes + ' 字' : 'この端末では書けない') + (m.why ? '・読めなかった ' + m.why : '')); break;
+            case 'restart': HY.restarting = true; setTimeout(function () { location.reload(); }, 60); break;
+            case 'state': HY.state = m; fudaVerify(m); hereVerify(m); (m.rooms || []).forEach(function (r) { HY.seen = HY.seen || {}; HY.seen[r.id] = 1; }); break;
+            case 'picked': HY.fudaPending = HY.cardsMeta ? { tx: HY.cardsMeta.tx, ty: HY.cardsMeta.ty, dir: HY.cardsMeta.dir, drawn: HY.cardsMeta.drawn[m.i], id: (HY.cards[m.i] || {}).id } : null; break;
+            case 'labels': lastLabels = m.list; lastLabelsMap = !!m.map; HY.labels = m.list; layout(); break;
+            case 'here': {
+              var h = el('here'); h.dataset.id = m.id; h.querySelector('.nm').textContent = HEREBREAK ? '（違う名）' : m.name; h.querySelector('.ef').textContent = m.text || '';
+              h.classList.add('on'); HY.hereMsg = m; requestAnimationFrame(layout); break;
+            }
+            case 'tile': HY.tile = m.on; paintTile(!!m.on); tileWant = !!m.on; break;
+            case 'doors': window.HitoyoStory.canRead(m.readingAllowed); lastDoors = m; HY.doors = m.list; HY.doorsMsg = m; layout(); break;
+            case 'view': paintView(m); HY.view = m; layout(); break;
+            case 'cards': {
+              var row = el('cardRow'); row.textContent = ''; row.classList.toggle('five', m.list.length === 5); el('cards').scrollTop = 0;
+              m.list.forEach(function (c) {
+                var b = document.createElement('button'); b.type = 'button'; b.className = 'fuda'; b.dataset.i = c.i; b.dataset.id = c.id || '';
+                b.innerHTML = '<i class="k tl"></i><i class="k tr"></i><span class="eclipse"></span><span class="hana"></span>'
+                  + '<span class="ji" aria-hidden="true"><span class="jc"></span></span><span class="obi"><span class="nm"></span><span class="ef"></span><span class="dr"></span></span>';
+                b.querySelector('.jc').textContent = JI[c.id] || c.name.charAt(0);
+                var zu = fudaMap(c, m.dir); if (zu) b.querySelector('.ji').appendChild(zu);
+                b.querySelector('.nm').textContent = c.name; b.querySelector('.ef').textContent = c.effect; b.querySelector('.dr').textContent = c.doors;
+                b.setAttribute('aria-label', c.name + '。' + c.effect + '。' + c.doors + fudaSay(c));
+                b.addEventListener('click', function () { if (sayUntil === 'pick') sayHide(); send('Pick', c.i); });
+                row.appendChild(b);
+              });
+              el('cards').classList.toggle('on', m.list.length > 0);
+              HY.cards = m.list;
+              if (m.list.length) HY.cardsMeta = { tx: m.tx, ty: m.ty, dir: m.dir, drawn: Array.prototype.map.call(row.children, zuRead) };
+              if (m.list.length) requestAnimationFrame(function () { HY.cardsCheck = cardsCheck(HY.cardsCheck); });
+              break;
+            }
+            // 便7b直し: 行き止まりの知らせ（文字は Unity から）・名札の床と手前の壁（検分）・輪の高さ（検分）
+            case 'deadEnd': {
+              var dn = el('dead'), dt = el('deadText'); dt.textContent = '';
+              if (m.show) { var db = document.createElement('b'); db.textContent = '栞'; dt.appendChild(db); dt.appendChild(document.createTextNode('「' + m.text + '」')); el('deadBtn').textContent = m.button || '今日を終える'; }
+              dn.classList.toggle('on', !!m.show); HY.deadEnd = m; requestAnimationFrame(layout); break;
+            }
+            case 'labGeo': HY.labGeo = m; break;
+            case 'ground': HY.ground = m; break;
+            case 'dayEnd':
+              el('dayend').classList.toggle('on', !!m.show); el('deNext').disabled = !!m.waiting; document.body.classList.toggle('dayover', !!m.show);
+              if (m.show) { el('deWhy').textContent = m.text; el('deSum').textContent = m.day + '日目・置いた部屋 ' + m.rooms + '・これまでの歩 ' + m.total; }
+              HY.dayEnd = m; break;
+          }
+        };
+
+        window.kitanStatus = function (slot, text) {
+          if (slot === 'look') return;
+          var node = el('hud-' + slot); if (!node) return;
+          var mm = /^([^:：]+)[:：]\s*(.*)$/.exec(text);
+          node.innerHTML = '';
+          if (mm) { var b = document.createElement('b'); b.textContent = mm[1]; node.appendChild(b); node.appendChild(document.createTextNode(': ' + mm[2])); }
+          else node.textContent = text;
+        };
+        window.addEventListener('error', function (e) { el('err').textContent = '不具合: ' + String(e.message || e).slice(0, 120); });
+
+        K.marks['loader-start'] = Math.round(performance.now());
+        // ---- 読み込み画面（便2c） ----
+        // 取り寄せの大きさ（ビルドの後に書き込む。書き込まれていなければ % だけ出す）
+        var TOTAL_MB = parseFloat('5.89') || 0;
+        var plan = el('plan'), cells = [], order = [];
+        (function () {
+          var NS = 'http://www.w3.org/2000/svg';
+          for (var y = 0; y < 5; y++) for (var x = 0; x < 5; x++) {
+            var r = document.createElementNS(NS, 'rect'); r.setAttribute('x', 2 + x * 19.4); r.setAttribute('y', 2 + y * 19.4);
+            r.setAttribute('width', 17.4); r.setAttribute('height', 17.4); r.setAttribute('rx', 1.5); r.setAttribute('class', 'cell' + (x === 2 && y === 4 ? ' here' : ''));
+            plan.appendChild(r); cells.push(r);
+          }
+          // 玄関（下の中央）から、つながるように灯っていく順
+          var seen = { 22: 1 }, q = [22];
+          while (q.length) { var i = q.shift(); if (i !== 22) order.push(i); var cx = i % 5, cy = (i / 5) | 0;
+            [[0, -1], [1, 0], [-1, 0], [0, 1]].forEach(function (d) { var nx = cx + d[0], ny = cy + d[1], j = ny * 5 + nx; if (nx >= 0 && ny >= 0 && nx < 5 && ny < 5 && !seen[j]) { seen[j] = 1; q.push(j); } }); }
+        })();
+        var TIPS = ['扉を押すと、札が三枚。\n選んだ部屋が、下からせり上がる。', '栞は、置いた部屋へ跳ねて入る。\n歩が尽きれば、その夜はおしまい。', '朝には間取りが消え、手帳だけが残る。\n見取り図で、屋敷の全体を見渡せる。'];
+        var tipI = 0; function showTip() { var t = el('tip'); t.style.opacity = 0; setTimeout(function () { t.textContent = TIPS[tipI % TIPS.length]; t.style.whiteSpace = 'pre-line'; t.style.opacity = 1; tipI++; }, tipI ? 450 : 0); }
+        showTip(); var tipTimer = setInterval(showTip, 5200);
+        var lastP = 0;
+        function paintLoad() {
+          var p = lastP, t = sec(performance.now());
+          var lit = Math.floor(Math.min(1, p / 0.9) * order.length);
+          for (var i = 0; i < order.length; i++) cells[order[i]].classList.toggle('on', i < lit);
+          if (p < 0.9) el('num').textContent = '屋敷を取り寄せています　' + (TOTAL_MB ? (Math.min(1, p / 0.9) * TOTAL_MB).toFixed(1) + '／' + TOTAL_MB.toFixed(1) + 'MB' : Math.round(p / 0.9 * 100) + '%') + '・' + t + '秒';
+          else el('num').textContent = '屋敷を組み立てています・' + t + '秒';
+          if (performance.now() > 8000 && p < 0.9) el('slow').classList.add('on');
+        }
+        var tick = setInterval(paintLoad, 200);
+        el('num').dataset.p = '0';
+        createUnityInstance(canvas, {
+          dataUrl: "Build/HitoyoBin7bFix3.data.unityweb",
+          frameworkUrl: "Build/HitoyoBin7bFix3.framework.js.unityweb",
+          codeUrl: "Build/HitoyoBin7bFix3.wasm.unityweb",
+          // Unity 6000.0.36 の不具合よけ: fallback 有効時はスレッド無しでも workerUrl を取りにいく
+          workerUrl: "TemplateData/noop-worker.js",
+          streamingAssetsUrl: "StreamingAssets",
+          // 便2c: 二度目からは端末に残した写しを使う（中身が変わったかだけ尋ねる＝304 なら取り寄せない）。既定では data だけで、wasm と framework は毎回取り寄せていた
+          cacheControl: function (url) { return /(^|\/)Build\//.test(url) ? 'must-revalidate' : 'no-store'; },   // url は相対（Build/…）で来る
+          companyName: "kitan-circle",
+          productName: "ひとよ屋敷 便3b",
+          productVersion: "1.0",
+          devicePixelRatio: (function () { var d = window.devicePixelRatio || 1, q = parseFloat(new URLSearchParams(location.search).get('dpr')); return q > 0 ? Math.min(q, d) : Math.min(d, 2); })(),
+        }, function (p) {
+          lastP = p;
+          el('bar').style.width = Math.round(p * 100) + '%';
+          if (p >= 0.9 && !K.marks['downloaded']) K.marks['downloaded'] = Math.round(performance.now());
+          paintLoad();
+        }).then(function (inst) {
+          window.unityInstance = inst; window.HitoyoCeremony.loadArt(window.__hitoyo.journal?.palace || 1); sendDoorRadius();
+          // 便4の実機試遊: 共通模様は「あり」を既定に。部屋の絵が届く前でもSetTileが予約する。
+          inst.SendMessage('HitoyoRoomArt', 'SetTile', tileWant ? '1' : '0');
+          K.marks['instance-ready'] = Math.round(performance.now());
+          clearInterval(tick); clearInterval(tipTimer);
+          lastP = 1; paintLoad();
+          el('veil').classList.add('gone');
+          var dl = K.marks['downloaded'] || K.marks['instance-ready'];
+          window.kitanStatus('load', '読込: 屋敷が出るまで ' + sec(K.marks['instance-ready']) + '秒（取り寄せ ' + sec(dl - K.marks['loader-start']) + '・組み立て ' + sec(K.marks['instance-ready'] - dl) + '）');
+        }).catch(function (msg) {
+          clearInterval(tick); clearInterval(tipTimer);
+          el('num').textContent = '開けませんでした';
+          el('err').textContent = '不具合: ' + String(msg).slice(0, 160);
+        });
+      })();
+    </script>
+  </body>
+</html>
