@@ -1,0 +1,58 @@
+#ceremony[hidden]{display:none!important}
+#ceremony{position:fixed;inset:0;z-index:1000;color:var(--geppaku);isolation:isolate;overflow:hidden;font-family:"Noto Serif JP",serif;--mist:0;--reveal:0}
+body.performing #top,body.performing #over,body.performing #bottom,body.performing #mapBtn,body.performing #tileBtn,body.performing #bookBtn,body.performing #dayend,body.performing #ui,body.performing #labels,body.performing #doors,body.performing #here,body.performing #toast,body.performing #hud,body.performing #stat,body.performing #topbar{visibility:hidden!important}
+.dawn-haze{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 25% 25%,rgba(207,213,226,.58),transparent 65%),linear-gradient(0deg,rgba(166,181,204,.6),transparent 75%);opacity:var(--mist)}
+.ceremony-caption{position:absolute;top:max(7%,env(safe-area-inset-top));left:20px;right:20px;text-align:center;text-shadow:0 2px 12px #080912}
+#ceremonyKicker{font-size:12px;letter-spacing:.23em;color:#ccb681;margin:0 0 12px}
+#ceremonyTitle{font-size:clamp(20px,4.6vw,30px);font-weight:500;letter-spacing:.12em;margin:0 0 14px}
+#ceremonyWords{font-size:13px;letter-spacing:.08em;line-height:1.8;margin:12px 0}
+#ceremonySkip{position:absolute;bottom:max(24px,env(safe-area-inset-bottom));right:24px;min-height:44px;padding:10px 18px;border:1px solid #a38a57;border-radius:9px;background:#151521e8;color:var(--geppaku);font-family:inherit;font-size:14px;cursor:pointer}
+#ceremonySkip:focus-visible{outline:2px solid #f1de9f;outline-offset:4px}
+#ceremonySkip:disabled{opacity:.65}
+#ceremonyLamps{display:flex;justify-content:center;gap:16px}
+#ceremonyLamps span{border:1px solid #514957;border-radius:999px;width:30px;height:30px;display:grid;place-items:center;color:var(--sub);background:var(--yoiyami)}
+#ceremonyLamps .lit{color:var(--lamp);border-color:var(--lamp);box-shadow:0 0 16px color-mix(in srgb,var(--lamp) 40%,transparent)}
+#ceremony[data-mode=dawn] #ceremonyLamps{display:none}
+#ceremony[data-mode=mistake] #ceremonyLamps{opacity:clamp(0,calc((1 - var(--progress))*4),1)}
+#memorySeal{display:none;position:absolute;left:50%;bottom:18%;transform:translateX(-50%) rotate(-5deg);width:74px;height:94px;background:#24243b;border:1px solid #baa06b;box-shadow:4px 3px 0 #c5bdac,0 0 35px #d8d6cc40}
+#memorySeal span{position:absolute;right:12px;top:12px;writing-mode:vertical-rl;font-size:17px;letter-spacing:.2em;color:#dfc88f}
+#memorySeal i{display:block;height:1px;width:18px;background:#9f8552;margin:16px 0 0 5px}
+#ceremony[data-phase=memory] #memorySeal{display:block}
+#lordPortrait{display:none;position:absolute;left:50%;top:34%;height:min(46vh,390px);aspect-ratio:2/3;transform:translateX(-50%);background:var(--yoiyami);border:10px solid #30283c;outline:1px solid #9c8050;box-shadow:0 0 0 8px #171621cf,0 15px 50px #080811}
+#ceremony[data-mode=fulfil][data-phase=portrait] #lordPortrait{display:block}
+#lordPortrait img{position:absolute;width:100%;height:100%;object-fit:contain;inset:0}
+#lordPortrait img:not([src]){display:none}
+#lordColor{opacity:var(--reveal)}
+.portrait-seal{position:absolute;inset:0;display:grid;place-items:center;font-size:48px;color:#bea063}
+@media(max-height:500px){.ceremony-caption{left:20px;right:auto;width:45%;top:17%}#ceremonyTitle{font-size:20px}#lordPortrait{left:72%;top:8%;height:66vh}#ceremonySkip{bottom:12px;right:16px}#memorySeal{left:74%;bottom:32%}}
+@media(prefers-reduced-motion:reduce){#ceremony *{transition:none!important}}
+
+/* 満願の金環、灯を結ぶ光、朝の式書へ帰る粒子。 */
+#ceremonyFx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.dawn-haze{z-index:-1}
+.ceremony-caption,#memorySeal,#lordPortrait{z-index:1}
+#ceremonySkip{z-index:3}
+#ceremonyLamps .ignite{animation:lamp-ignite .52s ease-out}
+#ceremony[data-mode=fulfil] #lordPortrait{clip-path:inset(-20px -24px calc((1 - var(--unroll,1))*100% - 20px) -24px);transform:translateX(-50%) translateY(calc((1 - var(--unroll,1))*-18px)) scale(calc(.94 + var(--unroll,1)*.06));box-shadow:0 0 0 8px #171621cf,0 0 55px #d9a94c55,0 15px 50px #080811}
+#lordPortrait::before,#lordPortrait::after{content:'';position:absolute;left:-21px;right:-21px;height:7px;z-index:2;border:1px solid #d7b875;border-radius:999px;background:linear-gradient(90deg,#806435,#e1c58b 12%,#51402b 16%,#a98a55 84%,#e1c58b 88%,#806435);box-shadow:0 2px 6px #080811}
+#lordPortrait::before{top:-14px}#lordPortrait::after{bottom:-14px}
+#ceremony[data-phase=memory] #memorySeal{animation:book-arrive .7s ease-out;box-shadow:4px 3px 0 #c5bdac,0 0 24px #e6c87d90,0 0 80px #d8d6cc60}
+#ceremony[data-phase=portrait] #ceremonyTitle{animation:title-arrive .6s ease-out;color:#f3dfb3;text-shadow:0 0 22px #cfaa5b77,0 2px 12px #080912}
+@keyframes lamp-ignite{0%{transform:scale(.75);box-shadow:0 0 0 0 #eed6a788}45%{transform:scale(1.23);box-shadow:0 0 0 10px #eed6a700,0 0 32px var(--lamp)}100%{transform:scale(1)}}
+@keyframes book-arrive{from{opacity:0;transform:translateX(-50%) translateY(16px) rotate(-12deg) scale(.85)}to{opacity:1;transform:translateX(-50%) rotate(-5deg)}}
+@keyframes title-arrive{from{opacity:0;letter-spacing:.3em;transform:translateY(5px)}to{opacity:1;letter-spacing:.12em;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#ceremony *{animation:none!important}#ceremony #lordPortrait{clip-path:none!important;transform:translateX(-50%)!important}}
+
+/* 便6c: 四つ目の錠の満願は三柱の掛け軸を並べる（一柱の掛け軸は出さない）。 */
+#trioPortraits{display:none;position:absolute;left:50%;top:34%;transform:translateX(-50%);gap:12px;z-index:1}
+#ceremony[data-ring="1"] #lordPortrait{display:none!important}
+#ceremony[data-ring="1"][data-mode=fulfil][data-phase=portrait] #trioPortraits{display:flex}
+.trio-frame{position:relative;height:min(34vh,260px,calc((100vw - 104px)/3*1.5));aspect-ratio:2/3;background:var(--yoiyami);border:6px solid #30283c;outline:1px solid #9c8050;box-shadow:0 0 0 4px #171621cf,0 0 40px #d9a94c44}
+.trio-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.trio-frame .portrait-seal{font-size:32px}
+@media(max-height:500px){#trioPortraits{left:72%;top:10%}.trio-frame{height:min(60vh,calc((50vw - 60px)/3*1.5))}}
+
+/* 便6c直し: 四つ目の錠の演出（data-ring）だけ、字幕を戻る光の弧の谷（灯の下端＋約44px）より下へ。三柱の掛け軸は字幕に追従（--trio-top は ceremony.js が測って入れる）。 */
+#ceremony[data-ring="1"] #ceremonyWords{margin-top:58px}
+#ceremony[data-ring="1"] #trioPortraits{top:var(--trio-top,34%)}
+@media(max-height:500px){#ceremony[data-ring="1"] #trioPortraits{top:10%}}

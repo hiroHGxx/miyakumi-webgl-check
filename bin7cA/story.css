@@ -1,0 +1,158 @@
+/* 便4: 読み物は画面を占め、屋敷の操作と検品表示を隠す。 */
+#bookBtn { position:fixed;z-index:7;top:calc(60px + env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));min-height:44px;padding:0 18px;border:1px solid var(--kindei);border-radius:9px;color:var(--kindei-hi);background:var(--yoiyami-hi);font-size:15px;letter-spacing:.08em; }
+#bookBtn:disabled { opacity:.5;cursor:default; }
+#tileBtn { top:calc(112px + env(safe-area-inset-top)); }
+body.reading #over, body.reading #top, body.reading #bottom, body.reading #mapBtn, body.reading #tileBtn, body.reading #bookBtn, body.reading #dayend { visibility:hidden; }
+#storyDialog { box-sizing:border-box;width:min(920px,calc(100vw - 24px));max-width:none;height:min(760px,calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));max-height:none;margin:auto;padding:0;color:var(--geppaku);background:var(--yoiyami);border:1px solid #8c713f;border-radius:12px;box-shadow:0 20px 90px #000;overflow:hidden; }
+#storyDialog[open] { display:flex;flex-direction:column; }
+#storyDialog::backdrop { background:rgba(5,5,13,.82); }
+.story-head { display:flex;align-items:center;gap:16px;padding:16px 24px;border-bottom:1px solid #514331;flex:none;background:var(--yoiyami-hi); }
+.story-heading { flex:1;min-width:0; }
+.story-kicker { font-size:12px;letter-spacing:.18em;color:var(--sub);margin:0 0 4px; }
+#storyTitle { font-size:25px;font-weight:700;letter-spacing:.15em;margin:0; }
+#storyClose { min-width:64px;min-height:44px;padding:8px 12px;background:transparent;color:var(--geppaku);border:1px solid #797088;border-radius:9px;font-size:14px; }
+#storyBody { overflow:auto;overscroll-behavior:contain;min-height:0;padding:22px 28px 28px;flex:1;touch-action:pan-y; }
+#storyBody p { line-height:1.95; }
+.story-lead { margin:0 0 20px;color:#b9b0ca;font-size:14px; }
+.story-tabs { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 22px; }
+.story-tabs button { padding:12px 6px;min-height:64px;background:var(--yoiyami-hi);border:1px solid #65576a;border-radius:9px;color:var(--geppaku);line-height:1.5;font-size:15px; }
+.story-tabs button[aria-pressed=true] { border-color:var(--kindei);background:#2a2330;box-shadow:inset 0 -2px var(--kindei); }
+.story-tabs small { display:block;color:#b3a7c4;font-size:12px;margin-top:4px; }
+.story-tabs .collected small { color:var(--kindei-hi); }
+.story-paper { position:relative;box-sizing:border-box;margin:0 auto;max-width:700px;border:1px solid #625b72;padding:30px 38px;background:linear-gradient(105deg,#1e1c37,#222038 60%,#18172b);border-radius:9px;user-select:text;-webkit-user-select:text; }
+.story-paper h3 { color:var(--kindei-hi);font-size:21px;letter-spacing:.1em;margin:0 0 20px;line-height:1.55; }
+.story-prose { font-size:18px;line-height:2.1;letter-spacing:.06em;white-space:pre-line;overflow-wrap:anywhere; }
+.story-prose mark { color:#f6d994;background:transparent;font-weight:800;text-shadow:0 0 12px #d9a94c44; }
+.story-paper .folio { color:#b3a7c4;font-size:12px;border-top:1px solid #635337;margin-top:24px;padding-top:12px; }
+.story-paper.notebook::before { content:'';position:absolute;left:12px;top:20px;bottom:20px;width:8px;background:repeating-linear-gradient(0deg,transparent 0 34px,#bd9a64 35px 37px,transparent 38px 60px);border-left:1px solid #665637; }
+.story-paper.scroll { border-color:#92753f;border-width:1px 8px;background:linear-gradient(90deg,#22202a,#302c36 8%,#302c36 92%,#22202a);animation:unroll .28s ease-out; }
+.story-paper.tablet { border:5px ridge #55505a;background:linear-gradient(125deg,#2d2b32,#191921);box-shadow:inset 0 0 26px #090910; }
+.story-paper.ledger { border-left:10px solid #665047;background:repeating-linear-gradient(0deg,transparent 0 37px,#635b7022 38px 39px),var(--yoiyami-hi); }
+.story-empty { text-align:center;padding:20px 0; }
+.story-empty .seal { display:block;color:#77708a;letter-spacing:.2em;font-size:22px;margin-bottom:20px; }
+.story-empty p { font-size:16px;color:#b9b0ca; }
+.story-actions { display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:22px 0 0; }
+.story-action { min-height:44px;padding:10px 18px;border:1px solid #8f7954;border-radius:9px;background:#201d2b;color:var(--kindei-hi);font-size:15px; }
+.story-action:disabled { opacity:.4;cursor:default; }
+.story-action.primary { background:var(--kindei-hi);color:var(--kindei-ink); }
+.ledger-nav { display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:24px;font-size:13px;color:#b9b0ca; }
+.ledger-line { padding:20px 0;min-height:5em;border-top:1px solid #655237;border-bottom:1px solid #655237; }
+.unlit { display:flex;justify-content:center;gap:18px;margin:0 0 25px; }
+.unlit i { height:14px;width:14px;border:1px solid #8b795f;border-radius:999px;background:var(--yoiyami); }
+.lock-slots,.lock-elements { display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:22px auto;max-width:530px; }
+.lock-slot { min-width:0;min-height:76px;border:1px solid #706376;background:var(--yoiyami-hi);border-radius:9px;color:var(--geppaku);font-size:27px; }
+.lock-slot small { display:block;font-family:var(--gothic);font-size:12px;color:#b9b0ca;margin-bottom:5px; }
+.lock-slot[aria-pressed=true] { border-color:var(--kindei-hi);box-shadow:0 0 0 1px var(--kindei); }
+.lock-slot.covered { display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(130deg,#262230 0 7px,#201d29 8px 10px);color:#8b7a82; }
+.lock-element { min-width:0;min-height:52px;border:1px solid #8d795a;border-radius:9px;background:var(--yoiyami-hi);color:var(--kindei-hi);font-size:23px; }
+.lock-element:disabled { opacity:.4; }
+.lock-note { text-align:center;font-size:14px;color:#b9b0ca; }
+#lockMessage { min-height:2em;color:var(--kindei-hi);font-size:15px;line-height:1.8;text-align:center; }
+.story-hints { margin:24px auto 0;max-width:700px;padding:14px 18px;border-top:1px solid #635337;color:#b9b0ca;font-size:14px; }
+.story-hints summary { cursor:pointer;min-height:30px;line-height:30px;color:var(--kindei-hi); }
+.story-hints li { margin:10px 0;line-height:1.8; }
+.hint-voice { font-size:23px;line-height:2;letter-spacing:.07em;color:var(--kindei-hi); }
+.won-seal { text-align:center;letter-spacing:.15em;font-size:clamp(24px,6vw,38px);color:var(--kindei-hi);padding:20px 0; }
+.story-score { text-align:center;font-size:18px;line-height:2; }
+#storyDialog button:focus-visible { outline:2px solid #f6d994;outline-offset:3px; }
+@keyframes unroll { from { opacity:0;transform:scaleX(.94); } to { opacity:1;transform:scaleX(1); } }
+@media(prefers-reduced-motion:reduce){.story-paper.scroll{animation:none}}
+@media(max-width:540px){
+ #storyDialog { width:calc(100vw - 16px);height:calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+ .story-head { padding:12px 16px;gap:8px; } #storyTitle {font-size:22px;}
+ #storyBody {padding:18px 14px;} .story-tabs {gap:5px;} .story-tabs button {font-size:14px;padding:10px 2px;}
+ .story-paper {padding:24px 20px 24px 26px;} .story-prose{font-size:17px;line-height:2;} .story-paper h3{font-size:19px;}
+ .lock-slots,.lock-elements{gap:7px;} .lock-slot{min-height:68px;font-size:23px;} .story-lead{font-size:13px;}
+ .story-paper.notebook::before{left:8px;width:5px;}
+}
+@media(max-height:480px){.story-head{padding-top:8px;padding-bottom:8px;}#storyBody{padding-top:14px;} .story-paper{padding-top:20px;padding-bottom:20px;}}
+
+/* 便6: 解いた宮は手帳から読み返せる。 */
+.archive-picker{display:flex;align-items:center;gap:12px;margin-bottom:14px;color:var(--kindei)}
+.archive-picker select{min-width:0;max-width:100%;background:var(--yoiyami-hi);color:var(--geppaku);border:1px solid #8b7045;border-radius:9px;padding:10px;font:inherit}
+.palace-results{line-height:1.8;padding-left:1.5em}.palace-results li{margin:10px 0}
+
+/* 宮名を手帳とまとめ、歩数の帯と速さの操作を320pxでも分離する。 */
+#bookBtn{padding:0 12px;font-size:14px;letter-spacing:.03em}
+
+/* 便6c: 四つ目の頁。文字は Unity から。 */
+.story-tabs.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.record-lamps b{color:var(--kindei-hi);letter-spacing:.2em;font-weight:700}
+.knot-voice{font-size:18px;margin:0 auto 18px;max-width:700px}
+.knot-invite{text-align:center;color:var(--kindei-hi)}
+.knot-trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 6px}
+.knot-trio figure{margin:0;text-align:center}
+.knot-frame{position:relative;aspect-ratio:2/3;background:var(--yoiyami);border:4px solid #30283c;outline:1px solid #9c8050}
+.knot-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.knot-frame .portrait-seal{position:absolute;inset:0;display:grid;place-items:center;font-size:28px;color:#bea063}
+.knot-trio figcaption{font-size:12px;color:#b9b0ca;margin-top:6px;line-height:1.5}
+@media(max-width:540px){.story-tabs.four button{font-size:13px;padding:10px 1px}.knot-voice{font-size:16px}}
+
+/* 便6c直し（金継ぎ 12-05・検品 12-05） */
+/* 折り返し: 句の切れ目で折る（Chromium 119+）。効かないブラウザでは story.js が行末の二〜三字と金泥の語をまとめる（.nobr・mark）。 */
+.story-prose{word-break:auto-phrase;text-wrap:pretty}
+.story-prose mark,.nobr,.ph{white-space:nowrap}
+/* 三の宮の帳の「●」＝墨で読めない字。錠の伏せ（.lock-slot.covered）と同じ斜線の伏せ字の枠（オーナー裁定 案B）。字の形は見せない。 */
+.sumi{display:inline-block;width:.9em;height:1.05em;vertical-align:-.2em;margin:0 .08em;border:1px dashed var(--sub);border-radius:0;background:repeating-linear-gradient(130deg,#262230 0 7px,#201d29 8px 10px);color:transparent;overflow:hidden;line-height:1}
+/* 満願の画面: 白い頁の案内と押し所は、記録より上（折り目の上）。 */
+.knot-invite-block{margin:0 0 18px}.knot-invite-block .story-lead{margin:0}.knot-invite-block .story-actions{margin-top:8px}
+/* 四つ目の錠の満願の灯: 一行に収める（「木」だけ落ちない）。 */
+.won-seal.knot-answer{display:flex;justify-content:center;align-items:baseline;flex-wrap:nowrap;white-space:nowrap;gap:.32em;letter-spacing:0;font-size:clamp(22px,5.6vw,38px)}
+.won-seal.knot-answer .dot{font-size:.6em;color:var(--kindei)}
+/* 横持ち（背の低い画面）: 錠の押し所の行を窓の下端に貼る（「この順に灯す」がスクロールなしで見える）。 */
+@media(max-height:480px){
+ .story-actions.lock-actions{position:sticky;bottom:-28px;margin:10px -28px -28px;padding:10px 28px 14px;background:linear-gradient(rgba(19,19,32,0),var(--yoiyami) 30%);z-index:1}
+ .lock-slots,.lock-elements{margin:6px auto}.lock-slot{min-height:48px;font-size:20px}.lock-slot small{margin-bottom:1px}.lock-element{min-height:40px;font-size:20px}
+ #storyBody .story-lead{margin-bottom:6px;line-height:1.6}
+}
+
+/* 便7a 手帳の完成形（文字を打つ欄なし）。色・角丸は design-tokens の系から（朱＝蝕紅 --shokko-hi・地は宵闇藍の二色・角丸 9/12/999）。 */
+.nb-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:0 0 12px}
+.nb-bar .archive-picker{margin:0;flex:1 1 200px}
+.nb-bar .archive-picker select{min-height:44px;flex:1;min-width:0}
+.nb-tools{display:flex;gap:8px;flex:none}
+.nb-tools .story-action{padding:8px 14px}
+.nb-tools .story-action[aria-pressed=true],.nb-tools .story-action[aria-expanded=true]{border-color:var(--kindei-hi);box-shadow:inset 0 -2px var(--kindei)}
+.nb-ask{margin:0 0 12px;padding:12px;border:1px solid #65576a;border-radius:12px;background:var(--yoiyami-hi)}
+.nb-ask-row{display:flex;flex-wrap:wrap;gap:8px}
+.nb-ask-row .story-action{flex:1 1 140px}
+.nb-ask-q{margin:0 0 10px;font-size:15px;line-height:1.8;color:var(--geppaku)}
+#storyBody .nb-ask-why{margin:8px 0 0;font-size:13px;line-height:1.6;color:var(--sub)}
+#storyBody .nb-voice{margin:0 0 12px;font-size:16px;line-height:1.8;color:var(--kindei-hi);letter-spacing:.04em}
+.nb-guess{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 14px;font-size:14px;color:var(--geppaku)}
+.nb-guess-h{color:var(--kindei);letter-spacing:.1em}
+.nb-guess label{display:flex;align-items:center;gap:6px}
+.nb-guess select{min-height:44px;min-width:64px;background:var(--yoiyami-hi);color:var(--geppaku);border:1px solid #8b7045;border-radius:9px;padding:0 8px;font:inherit}
+.nb-guess b{color:var(--kindei-hi);font-weight:700}
+#storyBody .nb-guess-note{flex-basis:100%;margin:0;font-size:12px;line-height:1.6;color:var(--sub)}
+.nb-guess .hit{display:inline-block;width:14px;height:14px;margin-left:6px;vertical-align:-2px;border:2px solid var(--shokko-hi);border-radius:999px}
+#storyBody .nb-count{margin-bottom:10px}
+/* A 印: 一行ずつが押し所。朱の傍点＋左の細い縦線（傍点が出ない環境でも分かる）。 */
+.story-prose.lines{white-space:normal}
+.story-prose .ln{display:block;position:relative;min-height:24px;cursor:pointer;border-radius:9px}
+.story-prose .ln.blank{cursor:default;height:1em}
+.story-prose .ln:focus-visible{outline:2px solid #f6d994;outline-offset:2px}
+.story-prose .ln.on{-webkit-text-emphasis:filled sesame var(--shokko-hi);text-emphasis:filled sesame var(--shokko-hi);-webkit-text-emphasis-position:over right;text-emphasis-position:over right}
+.story-prose .ln.on::before{content:'';position:absolute;left:-12px;top:.45em;bottom:.45em;width:2px;border-radius:999px;background:var(--shokko-hi)}
+/* B 控え */
+.nb-notes{margin:20px auto 0;max-width:700px;padding:4px 18px 12px;border-top:1px solid #635337;color:#b9b0ca;font-size:14px}
+.nb-notes>summary{cursor:pointer;min-height:44px;line-height:44px;color:var(--kindei-hi)}
+.nb-wrongs{list-style:none;margin:6px 0 0;padding:0}
+.nb-wrongs li{margin:6px 0;line-height:1.7}
+.nb-wrongs .wq{letter-spacing:.2em;color:var(--geppaku)}
+.nb-notes .story-hints{margin:6px 0 0;padding:6px 0 0;border-top:0;max-width:none}
+.nb-notes .from{font-size:12px;color:var(--sub)}
+/* F 心得 */
+.nb-guide dl{margin:0}
+.nb-guide dt{color:var(--kindei-hi);font-size:15px;letter-spacing:.1em;margin:16px 0 4px}
+.nb-guide dt:first-child{margin-top:0}
+.nb-guide dd{margin:0;font-size:15px;line-height:1.9}
+.gold-toggle{min-height:44px;margin-top:8px;padding:0 16px;border-radius:999px;border:1px solid #565064;background:var(--yoiyami-hi);color:var(--sub);font-size:14px}
+.gold-toggle[aria-pressed=true]{color:var(--kindei-hi);border-color:var(--kindei)}
+#storyBody .nb-fan{margin:18px 0 0;font-size:12px;color:var(--sub);letter-spacing:.04em}
+#storyBody .nb-guide-extra{margin:18px 0 0;font-size:14px;color:var(--kindei-hi)}
+@media(max-width:540px){.nb-tools .story-action{padding:8px 10px}.nb-guess{gap:6px 10px}.story-prose .ln.on::before{left:-9px}}
+/* 便7b: 心得の下の「記録」（置き場の一文と、はじめからやり直す）。色と角丸は系の内から */
+.nb-keep{margin:18px 0 0;padding:14px 0 0;border-top:1px solid rgba(217,169,76,.3)}
+#storyBody .nb-keep-note{margin:0 0 10px;font-size:13px;line-height:1.7;color:var(--sub)}
+.nb-keep .story-actions{justify-content:flex-start;margin-top:0}
