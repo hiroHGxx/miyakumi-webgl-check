@@ -1,5 +1,16 @@
 # 公開記録
 
+## 2026-12-11 便7c-前（スマホでの確かめ用）
+
+[スマホで遊ぶ](https://hirohgxx.github.io/miyakumi-webgl-check/bin7cA/?v=7cA)
+
+公開コミット: `8447fd1`（Unity 側 `8f01902` のビルド HitoyoBin7cA）。
+
+- `bin2/`・`bin7b3/` は残し、新しい場所 `bin7cA/` に置いた。index.html にだけ `robots noindex, nofollow` を足した（ほかは検証済みビルドと同じ）。
+- 公開前の走査: 圧縮3本を展開して個人名・ホームのパス・鍵の形 0件。GLB の頭 0件（「glTF」の21か所は glTFast とシェーダーの名前で、bin7b3 と同数）。部屋絵は bin7b3 と同一。
+- 配信25ファイルが手元と SHA-256 で一致。公開URLで新しい検査 webgl-fix7cA 50/50。
+- 記録（localStorage）は**このサイト全体で一つ**（鍵 `hitoyo-yashiki/save`）。bin7b3 で遊んだ続きは bin7cA でも続く。手元の 8870 番の記録とは別。iPhone 実機での通しは未実施（便8a）。
+
 ## 2026-12-08 便7b直し3（スマホでの確かめ用）
 
 [スマホで遊ぶ](https://hirohgxx.github.io/miyakumi-webgl-check/bin7b3/?v=7b3)
