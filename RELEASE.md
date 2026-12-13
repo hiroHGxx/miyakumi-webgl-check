@@ -1,5 +1,16 @@
 # 公開記録
 
+## 2026-12-14 便7c（解いたあと・満願の札・音／スマホでの確かめ用）
+
+[スマホで遊ぶ](https://hirohgxx.github.io/miyakumi-webgl-check/bin7c2/?v=7c2)
+
+公開コミット: `5fdf863`（Unity 側 `19ca0b8` のビルド HitoyoBin7c2）。
+
+- 前の版は残し、新しい場所 `bin7c2/` に置いた。index.html にだけ `robots noindex, nofollow` を足した（ほかは検証済みビルドと同じ）。
+- 公開前の走査: 圧縮3本を展開して個人名・ホームのパス・鍵の形 0件。GLB の頭 0件。部屋絵は bin7cA と同一。音12本は自作（作った人の名などの書き込みなし）。
+- 配信39ファイルが手元と SHA-256 で一致。公開URLで最初の一部屋の音 4/4。
+- 記録はこのサイト全体で一つ（鍵 `hitoyo-yashiki/save`）。音の入／切は別の鍵 `hitoyo-yashiki/sound`。iPhone 実機での通しは未実施（便8a）。
+
 ## 2026-12-11 便7c-前（スマホでの確かめ用）
 
 [スマホで遊ぶ](https://hirohgxx.github.io/miyakumi-webgl-check/bin7cA/?v=7cA)
