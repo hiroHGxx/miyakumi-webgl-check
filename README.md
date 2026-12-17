@@ -34,5 +34,6 @@ Unity 6（WebGL・Built-in）で書院を 1 部屋だけ組み、ブラウザで
 - 世界観・キャラクター: 『月蝕綺譚 -Luna Occulta-』（Studio VIBE / CryptoNinja 外伝）
 - ちび 3D モデル（実行時に配布元から取得・同梱なし）: 宵闇素材庫（yoiyami-files.vibe.co.jp）
 - 部屋の絵（掛け軸・障子・畳・襖絵・屏風）: 綺譚サークルが Lovart で新規に描いたもの。公式の絵は使っていません
+- 音: BGM は Suno（歌なし）、効果音は ElevenLabs（Sound Effects）。一部（せり上がり・鍵）は綺譚サークルの自作合成。画面では心得の末尾に「BGM: Suno／効果音: ElevenLabs（一部自作）」
 - セーブ保全: わいわいタウン SDK（https://waiwai.town/sdk.js）
 - 部屋の組み立て・シェーダー: 綺譚サークル（Unity 6000.0.36f1）
