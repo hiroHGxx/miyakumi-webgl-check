@@ -10,5 +10,7 @@ Temp/
 # 公式モデル・公式stillは配布元から実行時取得する。再配布しない。
 *.glb
 *.gltf
+# 例外: 栞だけは CC BY 4.0（公式ちび3D 2026-12-28 版・改変と再配布が可）の軽量版を同梱する。条件文は同じ場所の LICENSE.txt。
+!/bin8y/chibi/shiori.glb
 still/
 stills/
