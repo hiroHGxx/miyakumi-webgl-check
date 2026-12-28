@@ -1,0 +1,45 @@
+月蝕綺譚 ちびキャラ3Dモデル — 栞
+© Studio VIBE
+
+この制作セットは、クリエイティブ・コモンズ 表示 4.0 国際（CC BY 4.0）で使えます。
+二次創作ガイドラインではなく、この条件だけで使えます。
+  わかりやすい説明: https://creativecommons.org/licenses/by/4.0/deed.ja
+  正式な条文: https://creativecommons.org/licenses/by/4.0/legalcode.ja
+
+できること（個人も会社も、無料でも有料でも）
+  作り替える／配り直す／商品や作品に入れて売る／AIに学習させる
+
+お願い（作品を公開したり、データを配ったりするとき）
+  1. クレジットと、ライセンスへのリンクを書いてください。
+  2. 作り替えたときは、そのことも書いてください。前の人が書いた変更の記録があれば、それも残してください。
+  3. データを配り直すときは、下の「無保証」の表示も残してください。この LICENSE.txt を一緒に入れるのが簡単です。
+  4. 公式の作品や、公式が認めた作品のようには見せないでください。
+
+クレジットの例
+栞（月蝕綺譚）© Studio VIBE / CC BY 4.0
+https://vibe.co.jp/luna-occulta
+https://creativecommons.org/licenses/by/4.0/
+
+無保証
+  このデータは現状のまま、いかなる保証もなしで提供します。使ったことで生じた損害について、Studio VIBE は責任を負いません。
+
+対象になる物
+  このセットのGLB（形・骨・動き・表情・テクスチャ・持ち物）、画像、ビューア（中の Three.js をのぞく）。
+  キャラクターの公式の絵や設定、名前・ロゴなど、このセットに入っていない物は含みません。
+
+ほかの人が作った物
+  Three.js（bundle.js の中）: MIT License。THREE-LICENSE.txt をご覧ください。
+  動きの一部のもと: Quaternius Universal Animation Library（CC0 1.0）
+
+----
+English summary
+栞 (Luna Occulta) chibi 3D model kit, © Studio VIBE, is licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+You may use, modify, redistribute and sell it, and use it for AI training. When you share it, give credit, link to the license, state any changes, and retain the notice of no warranties (including this file is an easy way to do so).
+It is provided as is, without warranties of any kind. Do not imply official endorsement.
+Official illustrations, names and logos that are not in this kit are not covered. Three.js in bundle.js is under the MIT License (THREE-LICENSE.txt). Some motions are based on the Quaternius Universal Animation Library (CC0 1.0).
+
+----
+このフォルダの shiori.glb は、上のモデル（20261228・最軽量版 shiori_20261228_ultralight_4d624264）を改変したものです（『ひとよ屋敷』非公式二次創作）。
+変更: 点の数を減らした／部品を5つにまとめた／表情をまばたきだけにした／使わない動き（見回す）を外した／髪の絵を縮めた／目と口の材質を体とそろえた／髪の濃淡（頂点の色）を外した。
+Changes: decimated, merged into 5 meshes, only blink morphs kept, unused clip removed, hair texture downscaled, unlit materials replaced, hair vertex colors removed.
+上の文にあるビューアと Three.js（bundle.js・THREE-LICENSE.txt）は、ここには入れていません。The viewer and Three.js are not included here.
